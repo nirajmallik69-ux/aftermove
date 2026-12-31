@@ -5,7 +5,7 @@ button,select,input,textarea{font:inherit;color:inherit;border:0;border-radius:5
 nav{position:fixed;inset:0 auto 0 0;background:#262522;width:var(--rail);display:flex;flex-direction:column;padding:16px 0;overflow:auto;z-index:2}
 nav button{justify-content:flex-start;gap:14px;padding:0 9%;min-height:50px;font-weight:700;font-size:clamp(16px,1vw,20px);color:#dfdedc;border-radius:0}
 nav button:hover{background:#1e1d1b}nav button svg{width:30px;height:30px;filter:drop-shadow(0 2px 0 #0003);color:var(--t,#aaa)}
-nav .brand{font-size:clamp(23px,1.53vw,31px);letter-spacing:-1.2px;color:#fff;gap:3px;margin-bottom:10px;font-weight:900}
+nav .brand{font-size:clamp(21px,1.34vw,31px);letter-spacing:-1.2px;color:#fff;gap:3px;margin-bottom:10px;font-weight:900}
 .brand svg{width:34px;height:42px}.grow{flex:1}.minor{font-size:15px;color:#bbb}#jump{color:#65c9ed}#account{font-size:15px;overflow:hidden;white-space:nowrap;max-width:100%}#account span{overflow:hidden;text-overflow:ellipsis}
 main{margin-left:var(--rail);min-height:100dvh;display:flex;justify-content:center;align-items:center;gap:min(2.1vw,40px);padding:10px 0}
 section{width:var(--board);margin-left:calc(var(--board)*.069);position:relative}
@@ -50,12 +50,24 @@ dialog h2{margin:0;font-size:22px}dialog p,dialog label{color:#ccc;line-height:1
 .row{gap:8px;margin:8px 0}input,textarea,progress{width:100%;accent-color:#83bd4c}textarea{margin-top:10px;resize:vertical;font:14px monospace}hr{border:0;border-top:1px solid #ffffff1c;margin:18px 0}
 #msg{color:#fda879}#games,#scores{max-height:36vh;overflow:auto}#games button,#scores button{width:100%;margin-top:5px;text-align:left;justify-content:flex-start}
 #status{font-size:14px;color:#c5dd9f}#notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:10px 20px;background:#111;color:white;border-radius:6px;z-index:6}#notice:empty{display:none}
-@media(max-width:1350px),(max-height:740px){body{--rail:66px}nav button{font-size:0!important;justify-content:center;gap:0!important}nav button span{display:none}nav button{min-height:44px}.brand svg{width:30px}}
+@media(max-width:1150px),(max-height:620px){body{--rail:66px}nav button{font-size:0!important;justify-content:center;gap:0!important}nav button span{display:none}nav button{min-height:44px}.brand svg{width:30px}}
 @media(max-width:850px),(max-aspect-ratio:11/10){
-body{--rail:0px;--board:min(90vw,585px)}nav{position:static;width:100%;height:56px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 3%}nav button{display:none;padding:0}nav .brand,nav #open,nav #settings{display:flex;margin:0;font-size:15px!important;gap:6px!important}nav .brand{font-size:21px!important;margin-right:auto}nav button svg{width:24px}nav .brand svg{height:32px}
+body{--rail:0px;--board:min(87vw,585px)}nav{position:static;width:100%;height:56px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 3%}nav button{display:none;padding:0}nav .brand,nav #open,nav #settings{display:flex;margin:0;font-size:15px!important;gap:6px!important}nav .brand{font-size:21px!important;margin-right:auto}nav button svg{width:24px}nav .brand svg{height:32px}
 main{flex-direction:column;gap:10px;padding:8px 0 18px;min-height:auto}.player{height:calc(var(--board)*.108);font-size:14px}.player .details,.avatar{height:calc(var(--board)*.092)}.avatar{width:calc(var(--board)*.092)}.caps{font-size:12px}#bar{top:8.88%;height:82.24%}
-aside{width:min(98vw,625px);height:auto;display:grid;grid-template-columns:1fr;grid-template-rows:11fr 25fr 11fr 13fr 18fr 42fr 12fr;aspect-ratio:100/132}
+aside{width:min(97%,625px);height:auto;display:grid;grid-template-columns:1fr;grid-template-rows:11fr 25fr 11fr 13fr 18fr 42fr 12fr;aspect-ratio:100/132}
 aside>*{height:auto!important;grid-column:1}header{grid-row:1}.coach{grid-row:2;margin:2% 4%}#advance{grid-row:3;margin:1% 4%}.controls{grid-row:4;padding:1.5% 3%}#graph{grid-row:5;margin:1.5% auto;height:15cqw!important}#moves{grid-row:6}.turn{height:9cqw;font-size:3.8cqw}.turn small{font-size:3cqw}.turn button svg{width:5cqw;height:5cqw}footer{grid-row:7;font-size:3.6cqw}#advice,#verdict{font-size:3.35cqw}header h1,#advance{font-size:4cqw}}
+
+@media(min-width:1151px) and (max-width:1550px){nav button{padding:0 7%;gap:10px;font-size:16px;min-height:44px}nav .brand{padding:0 5%}nav .minor{font-size:13px}}
+@media(max-width:850px),(max-aspect-ratio:11/10){
+nav #settings{font-size:0!important;gap:0!important;width:34px}
+nav #open{white-space:nowrap;font-size:14px!important}
+main{overflow-x:clip}
+#board small{font-size:2.96cqw}
+#barval{font-size:9px}
+#prefs select{max-width:60%}
+#graph{max-width:100%}
+}
+@media(max-width:355px){nav .brand{font-size:17px!important}nav #open{font-size:13px!important}nav #open svg{display:none}}
 </style>
 <body>
 <nav>
@@ -70,7 +82,7 @@ aside>*{height:auto!important;grid-column:1}header{grid-row:1}.coach{grid-row:2;
 <button id="jump" data-icon="diamond" title="Next error">Next error</button>
 <div class="grow"></div>
 <button class="minor" data-do="open" data-icon="search" title="Search games">Search</button>
-<button id="account" data-do="open" title="Change game"><span id="title"></span></button>
+<button id="account" data-do="open" title="Change game" data-icon="board"><span id="title"></span></button>
 <button class="minor" data-do="settings" data-icon="chip" title="Analysis settings"><span id="engine"></span></button>
 </nav>
 <main>
@@ -336,7 +348,7 @@ function captures(s,w){
 function drawPlayers(s){
  for(let w of [true,false]){
   let top=w===flipped,color=w?'White':'Black',el=$(top?'top':'bottom')
-  el.innerHTML='<div class="avatar">'+portrait(color.toLowerCase())+'</div><div class="details"><div class="name"></div><div class="caps">'+captures(s,w)+'</div></div>'+(top?'<button title="Flip board" data-do="flip">'+icon('gear')+'</button>':'')
+  el.innerHTML='<div class="avatar">'+portrait(color.toLowerCase())+'</div><div class="details"><div class="name"></div><div class="caps">'+captures(s,w)+'</div></div>'+(top?'<button title="Board settings" data-do="settings">'+icon('gear')+'</button>':'')
   el.querySelector('.name').textContent=(game.tags[color]||color)+(game.tags[color+'Elo']?' ('+game.tags[color+'Elo']+')':'')
  }
 }
@@ -350,6 +362,7 @@ function drawBoard(s,m,threat){
   let xy=j=>{let z=flipped?63-j:j;return [z%8*100+50,(z>>3)*100+50]}
   let [x,y]=xy(threat.i),[u,v]=xy(threat.j),vertical=Math.abs(y-v)>Math.abs(x-u)
   let ax=vertical?x:u,ay=vertical?v:y,angle=Math.atan2(v-ay,u-ax)*180/Math.PI
+  if(vertical)y+=Math.sign(v-y)*36;else x+=Math.sign(u-x)*36
   html+='<svg id="arrow" viewBox="0 0 800 800"><g opacity=".74" stroke="#f66342" fill="#f66342"><path d="M'+x+' '+y+'L'+ax+' '+ay+'L'+(u*.63+ax*.37)+' '+(v*.63+ay*.37)+'" fill="none" stroke-width="22" stroke-linejoin="round"/><path d="M0 0L-36 -26V26Z" transform="translate('+u+' '+v+') rotate('+angle+')"/></g></svg>'
  }
  $('board').innerHTML=html
@@ -395,7 +408,7 @@ function drawMoves(scroll){
  box.innerHTML=html;box.scrollTop=old
  if(scroll){
   let active=box.querySelector('.on')
-  box.scrollTop=active?old+active.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.32:0
+  box.scrollTop=active?active.parentElement.offsetTop-box.firstElementChild.offsetTop:0
  }
  $('scores').innerHTML=errors||'<p>No errors flagged so far.</p>'
  $('jump').disabled=!errors
@@ -429,7 +442,7 @@ function draw(scroll=false){
  $('advance').innerHTML=icon(preview?'back':'forward')+(preview?'Return to game':i===moves.length?'Review again':'Next')
  drawGraph();drawMoves(scroll)
  $('progress').max=positions.length;$('progress').value=results.length
- set('engine',$('status').textContent.split(' · ')[0])
+ set('engine',$('status').textContent.split(' · ')[0]);$('engine').parentElement.title=$('status').textContent
 }
 function pause(){
  clearInterval(autoplay);autoplay=null;$('play').innerHTML=icon('play');$('play').title='Play'
@@ -480,7 +493,6 @@ $('favorite').onclick=()=>{
  notice(prev===rawGame?'Saved game removed':remember('savedGame')===rawGame?'Saved on this device':'Storage unavailable')
 }
 $('saved').onclick=()=>loadGame(remember('savedGame'))
-
 function stop(){
  session++;clearTimeout(timer);worker?.terminate();worker=null
  if(url)URL.revokeObjectURL(url)
