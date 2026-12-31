@@ -110,19 +110,44 @@ function drawArrowSvg(move, color) {
     const z = flipped ? 63 - j : j
     return [(z % 8) * 100 + 50, (z >> 3) * 100 + 50]
   }
-  let [x, y] = xy(move.i)
+  const [x0, y0] = xy(move.i)
   const [u, v] = xy(move.j)
-  const vertical = Math.abs(y - v) > Math.abs(x - u)
-  const ax = vertical ? x : u
-  const ay = vertical ? v : y
-  const angle = (Math.atan2(v - ay, u - ax) * 180) / Math.PI
+  const dx = Math.abs(u - x0)
+  const dy = Math.abs(v - y0)
+  const isKnight = dx > 0 && dy > 0 && dx !== dy
 
-  if (vertical) y += Math.sign(v - y) * 36
-  else x += Math.sign(u - x) * 36
+  if (isKnight) {
+    const vertical = dy > dx
+    const ax = vertical ? x0 : u
+    const ay = vertical ? v : y0
+    const angle = (Math.atan2(v - ay, u - ax) * 180) / Math.PI
+    const sx = vertical ? x0 : x0 + Math.sign(u - x0) * 22
+    const sy = vertical ? y0 + Math.sign(v - y0) * 22 : y0
+    const ex = u - Math.sign(u - ax) * 28
+    const ey = v - Math.sign(v - ay) * 28
+    const tipX = u - Math.sign(u - ax) * 6
+    const tipY = v - Math.sign(v - ay) * 6
 
-  return `<g opacity=".78" stroke="${color}" fill="${color}">`
-    + `<path d="M${x} ${y}L${ax} ${ay}L${u * 0.63 + ax * 0.37} ${v * 0.63 + ay * 0.37}" fill="none" stroke-width="22" stroke-linejoin="round"/>`
-    + `<path d="M0 0L-36 -26V26Z" transform="translate(${u} ${v}) rotate(${angle})"/></g>`
+    return `<g opacity=".82" stroke="${color}" fill="${color}">`
+      + `<path d="M${sx} ${sy}L${ax} ${ay}L${ex} ${ey}" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M0 0L-34 -24V24Z" stroke="none" transform="translate(${tipX} ${tipY}) rotate(${angle})"/></g>`
+  }
+
+  const dist = Math.hypot(u - x0, v - y0)
+  if (!dist) return ''
+  const ux = (u - x0) / dist
+  const uy = (v - y0) / dist
+  const angle = (Math.atan2(v - y0, u - x0) * 180) / Math.PI
+  const sx = x0 + ux * 22
+  const sy = y0 + uy * 22
+  const ex = u - ux * 28
+  const ey = v - uy * 28
+  const tipX = u - ux * 6
+  const tipY = v - uy * 6
+
+  return `<g opacity=".82" stroke="${color}" fill="${color}">`
+    + `<path d="M${sx} ${sy}L${ex} ${ey}" fill="none" stroke-width="20" stroke-linecap="round"/>`
+    + `<path d="M0 0L-34 -24V24Z" stroke="none" transform="translate(${tipX} ${tipY}) rotate(${angle})"/></g>`
 }
 
 function drawBoard(state, move, threat, bestMove = null) {

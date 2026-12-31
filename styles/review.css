@@ -819,73 +819,78 @@ hr {
 @media (max-width: 850px), (max-aspect-ratio: 11/10) {
   body {
     --rail: 0px;
-    --board: min(87vw, 585px);
+    --board: min(90vw, 560px);
   }
   nav {
-    position: static;
+    position: sticky;
+    top: 0;
     width: 100%;
-    height: 56px;
+    height: 50px;
     flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 0 3%;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 0 10px;
+    border-bottom: 1px solid #ffffff12;
   }
   nav button {
-    display: none;
-    padding: 0;
-  }
-  nav .brand,
-  nav #open,
-  nav #settings {
-    display: flex;
-    margin: 0;
-    font-size: 15px !important;
-    gap: 6px !important;
-  }
-  nav .brand {
-    font-size: 21px !important;
-    margin-right: auto;
-  }
-  nav button svg {
-    width: 24px;
-  }
-  nav .brand svg {
-    height: 32px;
-  }
-  nav #settings {
+    display: inline-flex;
+    padding: 6px;
+    min-height: 36px;
     font-size: 0 !important;
     gap: 0 !important;
-    width: 34px;
+    border-radius: 6px;
   }
-  nav #open {
-    white-space: nowrap;
-    font-size: 14px !important;
+  nav .grow {
+    display: none;
+  }
+  nav .brand {
+    display: flex;
+    margin: 0 auto 0 0;
+    padding: 0;
+    font-size: 19px !important;
+    gap: 4px !important;
+  }
+  nav button svg {
+    width: 22px;
+    height: 22px;
+  }
+  nav .brand svg {
+    width: 26px;
+    height: 30px;
   }
   main {
     flex-direction: column;
-    gap: 10px;
-    padding: 8px 0 18px;
+    gap: 8px;
+    padding: 6px 0 16px;
     min-height: auto;
     overflow-x: clip;
   }
+  section {
+    margin-left: calc(var(--board) * .062);
+  }
   .player {
-    height: calc(var(--board) * .108);
-    font-size: 14px;
+    min-height: 44px;
+    font-size: 13px;
+    gap: 8px;
   }
-  .player .details,
-  .avatar {
-    height: calc(var(--board) * .092);
+  .player .details {
+    min-height: 38px;
   }
   .avatar {
-    width: calc(var(--board) * .092);
+    width: 38px;
+    height: 38px;
+  }
+  .perf {
+    font-size: 11px;
+    padding: 3px 6px;
   }
   .caps {
-    font-size: 12px;
+    font-size: 11px;
   }
   #bar {
-    top: 8.88%;
-    height: 82.24%;
+    top: 48px;
+    height: calc(var(--board));
   }
   #board small {
     font-size: 2.96cqw;
@@ -898,64 +903,119 @@ hr {
   }
   #graph {
     max-width: 100%;
+    height: 62px !important;
+    margin: 10px 12px 0;
+    width: calc(100% - 24px);
   }
   aside {
-    width: min(97%, 625px);
+    width: min(96%, 600px);
     height: auto;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: 11fr 25fr 11fr 13fr 18fr 42fr 12fr;
-    aspect-ratio: 100 / 132;
+    display: flex;
+    flex-direction: column;
+    container-type: normal;
   }
-  aside > * {
-    height: auto !important;
-    grid-column: 1;
+  header,
+  footer {
+    height: 46px;
+    padding: 0 10px;
   }
-  header {
-    grid-row: 1;
+  header button {
+    width: 36px;
+    height: 36px;
+  }
+  header svg,
+  footer button svg {
+    width: 20px;
+    height: 20px;
+  }
+  header h1 {
+    font-size: 16px;
+    gap: 6px;
+  }
+  header h1 svg {
+    width: 20px;
+    height: 20px;
   }
   .coach {
-    grid-row: 2;
-    margin: 2% 4%;
+    height: auto;
+    margin: 10px 12px;
+    gap: 10px;
+  }
+  #coach {
+    width: 54px;
+  }
+  .speech {
+    padding: 10px 12px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+  .speech:before {
+    left: -12px;
+    top: 44%;
+    width: 13px;
+    height: 18px;
+  }
+  #verdict {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #eval {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+  #advice {
+    font-size: 13px;
+    max-height: none;
+    overflow: visible;
   }
   #advance {
-    grid-row: 3;
-    margin: 1% 4%;
+    height: 42px;
+    font-size: 15px;
+    margin: 0 12px 8px;
+  }
+  #advance svg {
+    width: 18px;
+    height: 18px;
   }
   .controls {
-    grid-row: 4;
-    padding: 1.5% 3%;
+    height: 46px;
+    padding: 6px 12px;
+    gap: 6px;
   }
-  #graph {
-    grid-row: 5;
-    margin: 1.5% auto;
-    height: 15cqw !important;
+  .controls button {
+    border-radius: 8px;
+  }
+  .controls svg {
+    width: 22px;
+    height: 22px;
   }
   #moves {
-    grid-row: 6;
+    margin: 8px 12px;
+    max-height: 210px;
+    min-height: 110px;
   }
   .turn {
-    height: 9cqw;
-    font-size: 3.8cqw;
+    height: 34px;
+    font-size: 14px;
+    padding: 0 6px;
   }
   .turn small {
-    font-size: 3cqw;
+    font-size: 12px;
+  }
+  .turn button {
+    padding: 0 4px;
   }
   .turn button svg {
-    width: 5cqw;
-    height: 5cqw;
+    width: 18px;
+    height: 18px;
+  }
+  .turn .badge {
+    font-size: 10px;
+    margin-left: 4px;
   }
   footer {
-    grid-row: 7;
-    font-size: 3.6cqw;
-  }
-  #advice,
-  #verdict {
-    font-size: 3.35cqw;
-  }
-  header h1,
-  #advance {
-    font-size: 4cqw;
+    font-size: 14px;
+    gap: 24px;
   }
 }
 
