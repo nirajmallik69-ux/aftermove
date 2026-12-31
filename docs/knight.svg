@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 185">
+  <defs>
+    <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path fill="#a5d465" d="M0 0H30V30H0ZM30 30H60V60H30Z"/>
+    </pattern>
+    <linearGradient id="lime" x2="0.7" y2="1">
+      <stop stop-color="#ebfac4"/>
+      <stop offset="1" stop-color="#9ecd5e"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 177L102 119L294 132L198 181Z" fill="#252a21"/>
+  <g transform="matrix(1 .09 -1.25 .44 106 118)" opacity=".36">
+    <rect width="193" height="126" fill="url(#tiles)"/>
+  </g>
+  <circle cx="140" cy="87" r="78" fill="#333d2b"/>
+  <path d="M45 109A98 98 0 0 1 215 23M220 39L250 39L250 110H279" stroke="#99bf66" fill="none" stroke-width="2" stroke-dasharray="5 6"/>
+  <path fill="#a5d465" d="M288 110L275 102V118Z"/>
+  <g transform="translate(46 -6) scale(1.88)">
+    <path d="M22 89L23 78Q24 74 31 73Q32 66 46 58Q56 52 54 42L42 48L33 59L22 59L14 53L26 38L33 24L43 20L47 10L58 18Q90 26 77 65L74 73Q80 75 80 89Z" stroke="#1d221a" stroke-width="2.4" stroke-linejoin="round" fill="url(#lime)"/>
+    <path fill="#739647" d="M60 22Q81 45 52 71L73 71Q88 33 60 22Z"/>
+    <path d="M36 33Q38 27 44 28Q44 33 36 33" fill="#23281d"/>
+    <path d="M30 73Q56 71 75 73" stroke="#1d221a" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(205 15)">
+    <circle r="17" fill="#85b64e"/>
+    <path fill="white" d="M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z"/>
+  </g>
+</svg>
