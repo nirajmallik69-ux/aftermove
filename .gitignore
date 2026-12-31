@@ -1,0 +1,18 @@
+# Local builds and verified Stockfish downloads
+/dist/
+/site/
+/.cache/
+/stockfish-*.wasm
+/stockfish-*.js
+node_modules/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Personal game exports
+/*.pgn
