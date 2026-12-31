@@ -263,6 +263,24 @@ function drawMoves(scroll) {
   set('summary', `${bookCount} book moves · ${flaggedCount} flagged moves · ${bestCount} best moves · ${Math.max(0, results.length - 1)} of ${game.names.length} reviewed${ratingLine}`)
 }
 
+function gameOutcome(state) {
+  if (index !== game.moves.length || preview || !game.result || game.result === '*') return ''
+  const white = game.tags.White || 'White'
+  const black = game.tags.Black || 'Black'
+
+  if (game.result === '1/2-1/2') {
+    return !legal(state).length && !check(state) ? 'Draw by stalemate.' : 'Game drawn.'
+  }
+
+  const winner = game.result === '1-0' ? white : black
+  if (!legal(state).length && check(state)) return `${winner} won by checkmate.`
+
+  const term = game.tags.Termination || ''
+  if (/time|forfeit/i.test(term)) return `${winner} won on time.`
+  if (/resign/i.test(term)) return `${winner} won by resignation.`
+  return `${winner} won.`
+}
+
 function draw(scroll = false) {
   const { positions, moves, names } = game
   const i = index
@@ -292,12 +310,13 @@ function draw(scroll = false) {
   const captureNames = { q: 'queen', b: 'bishop', n: 'knight', p: 'pawn', r: 'rook' }
   let message = ''
 
+  const outcome = gameOutcome(s)
   if (!i) {
     message = 'Select Next to review the first move.'
   } else if (!legal(s).length) {
-    message = check(s)
+    message = outcome || (check(s)
       ? 'Checkmate. The king has no escape.'
-      : 'Stalemate. There are no legal moves.'
+      : 'Stalemate. There are no legal moves.')
   } else if (preview) {
     message = 'This is the engine’s preferred move.'
   } else if (label === 'Book') {
@@ -328,6 +347,10 @@ function draw(scroll = false) {
       : 'Step forward to see the continuation.'
   } else {
     message = 'Step forward to see the continuation.'
+  }
+
+  if (outcome && legal(s).length) {
+    message = message === 'Step forward to see the continuation.' ? outcome : `${outcome} ${message}`
   }
 
   const article = ['Blunder', 'Mistake', 'Miss'].includes(label)
