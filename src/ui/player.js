@@ -45,12 +45,19 @@ $('graph').onclick = e => {
 
 $('idea').onclick = () => {
   pause()
+  const before = game.positions[index - 1]
+  const m = game.moves[index - 1]
+  const alt = before && results[index - 1]?.best
+    ? legal(before).find(x => uci(x) === results[index - 1].best)
+    : null
+  if (!alt) return
+  if (m && uci(alt) === uci(m)) {
+    notice(`${san(before, alt, legal(before))} was already the best move`)
+    return
+  }
   preview = !preview
   draw()
-  if (preview) {
-    const alt = legal(game.positions[index - 1]).find(m => uci(m) === results[index - 1]?.best)
-    if (alt) animateMove(index - 1, index, alt)
-  }
+  if (preview) animateMove(index - 1, index, alt)
   playCue('navigate')
 }
 

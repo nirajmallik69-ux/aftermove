@@ -32,7 +32,7 @@ function drawPlayers(state) {
     const rawElo = game.tags[`${color}Elo`] || game.ratings?.[color] || ''
     const elo = /^\d+$/.test(String(rawElo).trim()) ? String(rawElo).trim() : ''
     const avatarUrl = game.avatars?.[color] || ''
-    const statText = stats ? `${stats[color].accuracy}% · ~${stats[color].rating}` : ''
+    const statText = stats ? `${stats[color].accuracy}% · Rating ${stats[color].rating}` : ''
     const renderKey = `${title}|${name}|${elo}|${avatarUrl}|${top}|${statText}`
 
     if (el.dataset.renderKey !== renderKey) {
@@ -45,7 +45,8 @@ function drawPlayers(state) {
 
       el.innerHTML =
         `<div class="avatar">${fallback}</div>`
-        + `<div class="details"><div class="name"></div><div class="caps"></div>${ratingBadge}</div>`
+        + `<div class="details"><div class="name"></div><div class="caps"></div></div>`
+        + ratingBadge
         + settingsBtn
 
       if (avatarUrl) {
@@ -103,7 +104,28 @@ function kingOutcomeBadge(state, squareIndex) {
 let lastBoard
 let lastOrientation
 
-function drawBoard(state, move, threat) {
+function drawArrowSvg(move, color) {
+  if (!move) return ''
+  const xy = j => {
+    const z = flipped ? 63 - j : j
+    return [(z % 8) * 100 + 50, (z >> 3) * 100 + 50]
+  }
+  let [x, y] = xy(move.i)
+  const [u, v] = xy(move.j)
+  const vertical = Math.abs(y - v) > Math.abs(x - u)
+  const ax = vertical ? x : u
+  const ay = vertical ? v : y
+  const angle = (Math.atan2(v - ay, u - ax) * 180) / Math.PI
+
+  if (vertical) y += Math.sign(v - y) * 36
+  else x += Math.sign(u - x) * 36
+
+  return `<g opacity=".78" stroke="${color}" fill="${color}">`
+    + `<path d="M${x} ${y}L${ax} ${ay}L${u * 0.63 + ax * 0.37} ${v * 0.63 + ay * 0.37}" fill="none" stroke-width="22" stroke-linejoin="round"/>`
+    + `<path d="M0 0L-36 -26V26Z" transform="translate(${u} ${v}) rotate(${angle})"/></g>`
+}
+
+function drawBoard(state, move, threat, bestMove = null) {
   let html = ''
 
   for (let k = 0; k < 64; k++) {
@@ -126,25 +148,8 @@ function drawBoard(state, move, threat) {
     html += `<div class="${classes}" data-square="${sq(j)}">${rankLabel}${fileLabel}${piece(p)}${moveBadge}</div>`
   }
 
-  if (threat) {
-    const xy = j => {
-      const z = flipped ? 63 - j : j
-      return [(z % 8) * 100 + 50, (z >> 3) * 100 + 50]
-    }
-    let [x, y] = xy(threat.i)
-    const [u, v] = xy(threat.j)
-    const vertical = Math.abs(y - v) > Math.abs(x - u)
-    const ax = vertical ? x : u
-    const ay = vertical ? v : y
-    const angle = (Math.atan2(v - ay, u - ax) * 180) / Math.PI
-
-    if (vertical) y += Math.sign(v - y) * 36
-    else x += Math.sign(u - x) * 36
-
-    html +=
-      `<svg id="arrow" viewBox="0 0 800 800"><g opacity=".74" stroke="#f66342" fill="#f66342">`
-      + `<path d="M${x} ${y}L${ax} ${ay}L${u * 0.63 + ax * 0.37} ${v * 0.63 + ay * 0.37}" fill="none" stroke-width="22" stroke-linejoin="round"/>`
-      + `<path d="M0 0L-36 -26V26Z" transform="translate(${u} ${v}) rotate(${angle})"/></g></svg>`
+  if (threat || bestMove) {
+    html += `<svg id="arrow" viewBox="0 0 800 800">${drawArrowSvg(bestMove, '#81b64c')}${drawArrowSvg(threat, '#f66342')}</svg>`
   }
 
   const moving = $('board').querySelector('.moving')
@@ -303,8 +308,9 @@ function draw(scroll = false) {
   const n = preview ? san(before, best, list) : names[i - 1]
   const loss = a && r ? Math.max(0, a.cp + r.cp) : 0
   const threat = i && !check(s) && !flagged(i) ? fork(s) : null
+  const showBestArrow = !preview && best && (alternative && flagged(i))
 
-  drawBoard(s, m, threat)
+  drawBoard(s, m, threat, showBestArrow ? best : null)
   drawEval(preview ? a.cp * before.t : r?.cp * s.t)
 
   const captureNames = { q: 'queen', b: 'bishop', n: 'knight', p: 'pawn', r: 'rook' }
@@ -381,7 +387,7 @@ function draw(scroll = false) {
     $('advice').append(' ', btn)
   }
 
-  $('idea').disabled = !alternative
+  $('idea').disabled = !best
   $('advance').innerHTML = icon(preview ? 'back' : 'forward')
     + (preview ? 'Return to game' : i === moves.length ? 'Review again' : 'Next')
 

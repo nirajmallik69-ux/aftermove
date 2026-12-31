@@ -10,6 +10,7 @@ function stop() {
   workers = []
   worker = null
   set('run', 'Review')
+  if ($('analyzing')?.open) $('analyzing').close()
 }
 
 function workerCount(mode) {
@@ -33,6 +34,7 @@ async function review() {
   const status = msg => {
     set('status', msg)
     set('reviewState', msg)
+    set('analyzeStatus', msg)
   }
 
   stop()
@@ -43,6 +45,10 @@ async function review() {
   status(loading)
   draw()
   $('reviewState').hidden = false
+  $('analyzePiece').innerHTML = piece('N', true)
+  $('analyzeMeter').max = game.positions.length
+  $('analyzeMeter').value = 0
+  if (!$('analyzing').open) $('analyzing').showModal()
 
   const total = game.positions.length
   const poolSize = Math.min(workerCount(mode), Math.max(1, total))
@@ -77,9 +83,11 @@ async function review() {
     status(`${engine}${local ? '' : ` · Depth ${depth}`} · ${doneCount}/${total}`)
     draw()
     $('progress').value = doneCount
+    $('analyzeMeter').value = doneCount
     if (doneCount >= total) {
       stop()
       $('reviewState').hidden = true
+      draw()
     }
   }
 
@@ -211,6 +219,14 @@ async function review() {
     fail()
   }
 }
+
+$('analyzeStop').onclick = () => {
+  stop()
+  set('status', 'Stopped')
+  $('reviewState').hidden = true
+  draw()
+}
+$('analyzing').oncancel = e => e.preventDefault()
 
 $('run').onclick = () => {
   if ($('run').textContent === 'Stop') {

@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aftermove · Chess review</title>
-  <link rel="stylesheet" href="styles/review.css?v=fast5">
-  <link rel="stylesheet" href="styles/home.css?v=fast5">
+  <link rel="stylesheet" href="styles/review.css?v=fast7">
+  <link rel="stylesheet" href="styles/home.css?v=fast7">
   <script src="src/core/chess.js" defer></script>
   <script src="src/core/opening-data.js" defer></script>
   <script src="src/core/openings.js" defer></script>
   <script src="src/ui/state.js" defer></script>
   <script src="src/ui/artwork.js" defer></script>
-  <script src="src/core/grades.js?v=fast5" defer></script>
+  <script src="src/core/grades.js?v=fast7" defer></script>
   <script src="src/ui/audio.js" defer></script>
-  <script src="src/ui/motion.js?v=fast5" defer></script>
-  <script src="src/ui/board.js?v=fast6" defer></script>
-  <script src="src/ui/player.js?v=fast5" defer></script>
-  <script src="src/engine/setup.js?v=fast5" defer></script>
-  <script src="src/engine/engine.js?v=fast5" defer></script>
-  <script src="src/data/providers.js?v=fast5" defer></script>
-  <script src="src/app.js?v=fast5" defer></script>
+  <script src="src/ui/motion.js?v=fast7" defer></script>
+  <script src="src/ui/board.js?v=fast7" defer></script>
+  <script src="src/ui/player.js?v=fast7" defer></script>
+  <script src="src/engine/setup.js?v=fast7" defer></script>
+  <script src="src/engine/engine.js?v=fast7" defer></script>
+  <script src="src/data/providers.js?v=fast7" defer></script>
+  <script src="src/app.js?v=fast7" defer></script>
 </head>
 <body class="landing">
   <div id="home" inert>
@@ -249,6 +249,19 @@
     <div class="row">
       <button id="copy">Copy PGN</button>
       <button class="primary" id="download">Download PGN</button>
+    </div>
+  </dialog>
+
+  <dialog id="analyzing" aria-labelledby="analyzeTitle" closedby="none">
+    <div class="analyze-stage" aria-hidden="true">
+      <div class="analyze-board"></div>
+      <div id="analyzePiece"></div>
+    </div>
+    <h2 id="analyzeTitle">Analyzing game</h2>
+    <p id="analyzeStatus">Starting Stockfish 19…</p>
+    <progress id="analyzeMeter" max="100" value="0"></progress>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button id="analyzeStop">Stop</button>
     </div>
   </dialog>
 
