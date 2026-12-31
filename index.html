@@ -5,7 +5,7 @@
 <header><strong><em>♞</em> Aftermove</strong><small>Unlimited chess review</small><button class="primary" id="open">＋ Import game</button></header>
 <main><section><div class="player" id="top"></div><div id="board"></div><div class="player" id="bottom"></div>
 <nav><button id="flip" title="Flip board">↻</button><button id="first" title="Start">⇤</button><button id="prev" title="Previous">←</button><button id="next" title="Next">→</button><button id="last" title="End">⇥</button></nav></section>
-<aside><article><div class="row"><h3 id="title">Sample game</h3><select id="mode" aria-label="Analysis engine"><option value="10">Stockfish · 10</option><option value="14">Stockfish · 14</option><option value="local">Offline · basic</option></select></div>
+<aside><article><div class="row"><h3 id="title">Sample game</h3><select id="mode" aria-label="Analysis engine"><option value="10">Stockfish 19 / 10</option><option value="14">Stockfish 19 / 14</option><option value="local">Offline · basic</option></select></div>
 <div class="row"><small id="status" aria-live="polite"></small><button id="run">Review</button></div>
 <progress id="progress"></progress><svg id="graph" viewBox="0 0 400 90" preserveAspectRatio="none"></svg>
 <div class="row"><small>White evaluation</small><b id="eval"></b></div><hr>
@@ -17,7 +17,7 @@
 <div id="msg" role="alert"></div><select id="month" hidden></select><div id="games"></div><hr>
 <label for="pgn">Or paste a game in PGN format</label><textarea id="pgn" rows="5" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
 <div class="row"><input type="file" id="file" accept=".pgn,.txt"><button class="primary" id="paste">Review</button></div></dialog>
-<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Stockfish downloads from jsDelivr. Username searches go to Chess.com. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. This HTML file contains the source. Stockfish.js 17.1 is a separate GPLv3 engine.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Stockfish 19 Lite loads from this site and runs in your browser. Username searches go to Chess.com. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. This HTML file contains the source. Stockfish 19 Lite is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
 <script id="core">
 // Board indices run from a8 to h1. Scores are in centipawns.
 const files='abcdefgh', sq=i=>files[i%8]+(8-(i>>3)), side=p=>!p?0:p===p.toUpperCase()?1:-1
@@ -202,8 +202,8 @@ function stop(){
 async function review(local=$('mode').value==='local',fallback=false){
  stop();let id=session
  results=[];preview=false;draw();set('run','Stop')
- let engine=local?(fallback?'Offline · Stockfish unavailable':'Offline'):'Stockfish',depth=$('mode').value
- set('status',local?'Starting offline search…':'Loading Stockfish…')
+ let engine=local?(fallback?'Offline · Stockfish unavailable':'Offline'):'Stockfish 19 Lite',depth=$('mode').value
+ set('status',local?'Starting offline search…':'Loading Stockfish 19…')
  function fail(){
   if(id!==session)return
   if(!local)return review(true,true)
@@ -220,26 +220,21 @@ async function review(local=$('mode').value==='local',fallback=false){
   if(!legal(s).length){results.push({cp:check(s)?-30000:0});return advance()}
   if(local)worker.postMessage(s)
   else{
-   worker.postMessage('position startpos moves '+game.moves.slice(0,k).map(uci).join(' '))
+   worker.postMessage('position startpos'+(k?' moves '+game.moves.slice(0,k).map(uci).join(' '):''))
    worker.postMessage('go depth '+depth)
   }
  }
  try{
-  timer=setTimeout(fail,18000)
+  timer=setTimeout(fail,45000)
   let code=$('core').textContent+'\nonmessage=e=>postMessage(search(e.data,2))'
-  if(!local){
-   const base='https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232'
-   let res=await fetch(base+'.js')
-   if(!res.ok)throw Error()
-   code='const originalFetch=self.fetch.bind(self);self.fetch=(u,o)=>originalFetch('+JSON.stringify(base+'.wasm')+',o);\n'+await res.text()
-   if(id!==session)return
-  }
-  url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
-  worker=new Worker(local?url:url+'#'+encodeURIComponent('https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232.wasm'));worker.onerror=fail
+  if(local)url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  worker=new Worker(local?url:'./stockfish-19-lite-single.js')
+  worker.onerror=fail
   let cp
   worker.onmessage=({data})=>{
    if(id!==session)return
    if(local){results.push(data);return advance()}
+   data=String(data).trim()
    if(data==='uciok')worker.postMessage('isready')
    if(data==='readyok')return advance()
    let match=String(data).match(/score (cp|mate) (-?\d+)/)
