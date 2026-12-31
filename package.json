@@ -1,0 +1,20 @@
+{
+  "name": "aftermove",
+  "private": true,
+  "description": "Review completed chess games locally with Stockfish 19",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://nirajmallik69-ux.github.io/aftermove/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirajmallik69-ux/aftermove.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/review.test.cjs && node scripts/project.test.cjs",
+    "build": "node scripts/site.cjs",
+    "start": "node scripts/site.cjs --serve",
+    "build:book": "node scripts/build-book.cjs"
+  }
+}
