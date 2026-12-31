@@ -34,22 +34,32 @@ function grade(i) {
   const before = game.positions[i - 1]
   const after = game.positions[i]
   const epLoss = Math.max(0, winProb(a.cp) - winProb(-b.cp))
+  const value = p => values[p.toLowerCase()] || 0
+  const price = value(before.b[m.i]) - value(before.b[m.j])
+
+  // Check if the move sacrifices material (on the destination square or by leaving a piece hanging)
+  const destSac = price >= 180
+    && legal(after).some(x => x.j === m.j && value(after.b[x.i]) <= price)
+  const hangingSac = legal(after).some(
+    x => after.b[x.j]
+      && side(after.b[x.j]) === before.t
+      && value(after.b[x.j]) >= 300
+      && value(after.b[x.i]) < value(after.b[x.j])
+  )
+  const isBrilliant = (a.best === uci(m) || epLoss <= 0.02)
+    && !m.p
+    && (destSac || hangingSac)
+    && a.cp >= -150
+    && (a.cp < 900 || b.cp < -15000)
 
   let verdict
-  if (a.best === uci(m)) {
-    const value = p => values[p.toLowerCase()] || 0
-    const price = value(before.b[m.i]) - value(before.b[m.j])
-    const offer = price >= 300
-      && a.cp >= -100
-      && a.cp < 500
-      && !m.p
-      && legal(after).some(x => x.j === m.j && value(after.b[x.i]) < price)
-
-    verdict = offer
-      ? signs.brilliant
-      : a.cp >= -50 && a.cp < 350 && results[i - 2]?.cp > 150
-        ? signs.only
-        : signs.best
+  if (isBrilliant) {
+    verdict = signs.brilliant
+  } else if (a.best === uci(m)) {
+    const oppBefore = results[i - 2]?.cp
+    const swing = oppBefore !== undefined ? a.cp + oppBefore : 0
+    const isGreat = swing >= 150 && a.cp >= -150 && a.cp < 600
+    verdict = isGreat ? signs.only : signs.best
   } else if (a.cp > 15000 && b.cp > -15000) {
     // Only flag Miss if a quick mate (<= 3 moves) was missed or the advantage dropped below +5.00.
     if (-b.cp < -200) verdict = signs.bad

@@ -150,11 +150,22 @@ function tick(move = '', cue = 'move') {
     }
 
     const capture = move.includes('x')
-    if (capture) knock(0, 790, 0.36, 0.012)
-    knock(capture ? 0.05 : 0, capture ? 278 : index % 2 ? 386 : 342, 0.46, 0.018)
-    if (move.includes('O-O')) knock(0.095, 468, 0.41, 0.019)
-    if (/[+#]/.test(move)) knock(0.11, 1010, 0.26, 0.044)
-    if (move.includes('#')) knock(0.24, 518, 0.32, 0.065)
+    const castle = move.includes('O-O')
+    const isCheck = /[+#]/.test(move)
+    const isMate = move.includes('#')
+
+    if (capture) {
+      knock(0, 720, 0.45, 0.016)
+      knock(0.038, 250, 0.55, 0.026)
+    } else if (castle) {
+      knock(0, 360, 0.44, 0.02)
+      knock(0.085, 440, 0.44, 0.022)
+    } else {
+      knock(0, index % 2 ? 386 : 342, 0.46, 0.02)
+    }
+
+    if (isCheck) knock(0.09, 980, 0.34, 0.055)
+    if (isMate) knock(0.22, 520, 0.38, 0.08)
   } catch {
     notice('Audio unavailable in this browser')
   }
@@ -207,13 +218,14 @@ function playStep(from, to) {
   const cue = {
     Brilliant: 'brilliant',
     Great: 'great',
-    Blunder: 'blunder',
-    Miss: 'tricky',
-    Mistake: 'tricky',
-    Inaccuracy: 'tricky',
-    Best: 'correct'
+    Blunder: 'blunder'
   }[label]
-  tick(move, cue || (/[x+#]|O-O/.test(move) ? 'effect' : 'move'))
+  if (cue) {
+    tick(move, cue)
+    return
+  }
+  const special = /[x+#]|O-O/.test(move)
+  tick(move, special ? 'effect' : 'move')
 }
 
 function playResult() {
