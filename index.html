@@ -68,6 +68,13 @@ main{overflow-x:clip}
 #graph{max-width:100%}
 }
 @media(max-width:355px){nav .brand{font-size:17px!important}nav #open{font-size:13px!important}nav #open svg{display:none}}
+#reviewState{position:absolute;left:50%;transform:translateX(-50%);bottom:1.75%;padding:6px 9px;background:#181715ee;color:#c7e2a7;white-space:nowrap;font-size:clamp(11px,1.45dvh,14px);z-index:4}
+@media(max-width:850px),(max-aspect-ratio:11/10){#reviewState{left:auto;right:0;transform:none;bottom:1%;max-width:62%;white-space:normal;font-size:10px}}
+#prefs small{display:block;color:#bbb;line-height:1.4}details{margin:14px 0}summary{cursor:pointer;color:#bbdb91}
+#clips input{max-width:62%;font-size:12px}#clips label{font-size:14px}#clips button{font-size:12px;padding:5px}
+.badge{letter-spacing:-.06em;line-height:1;font-weight:800}.badge svg,.turn button .badge svg{width:78%;height:78%;color:#fff;margin:0}
+.badge.best{background:#81b64c}.great{--tone:#96bc4b}.good{--tone:#96af8b}.bad{--tone:#fa412d}.warn{--tone:#ffa459}.inexact{--tone:#f7c631}.miss{--tone:#ff7769}.brilliant{--tone:#1baca6}.only{--tone:#5c8bb0}
+#legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin:16px 0;font-size:13px}#legend span{vertical-align:middle}#legend>div{display:flex;align-items:center;gap:6px}
 </style>
 <body>
 <nav>
@@ -86,7 +93,7 @@ main{overflow-x:clip}
 <button class="minor" data-do="settings" data-icon="chip" title="Analysis settings"><span id="engine"></span></button>
 </nav>
 <main>
-<section><div class="player" id="top"></div><div id="bar"><div id="whitebar"></div><span id="barval"></span></div><div id="board" aria-label="Chessboard"></div><div class="player" id="bottom"></div></section>
+<section><div class="player" id="top"></div><div id="bar"><div id="whitebar"></div><span id="barval"></span></div><div id="board" aria-label="Chessboard"></div><button id="reviewState" data-do="settings" hidden></button><div class="player" id="bottom"></div></section>
 <aside>
 <header><button data-do="open" data-icon="back" title="Change game"></button><button id="favorite" data-icon="heart" title="Save game"></button><h1>Game Review</h1><button id="sound" title="Move sounds"></button><button data-do="settings" data-icon="zoom" title="Analysis settings"></button></header>
 <div class="coach"><div id="coach"></div><div class="speech"><div class="row" style="margin:0"><div id="verdict"></div><span id="eval"></span></div><p id="advice"></p></div></div>
@@ -96,19 +103,19 @@ main{overflow-x:clip}
 <footer><button id="stats" data-icon="star">Summary</button><button id="share" data-icon="share">Share</button></footer></aside>
 </main><div id="notice" role="status"></div>
 <dialog id="prefs"><div class="row"><h2>Review settings</h2><button data-close>✕</button></div>
-<div class="row"><label for="mode">Analysis engine</label><select id="mode"><option value="10">Stockfish 19 / 10</option><option value="14">Stockfish 19 / 14</option><option value="local">Offline · basic</option></select></div>
-<div class="row"><span id="status"></span><button id="run">Review</button></div><progress id="progress"></progress><hr>
+<div class="row"><label for="mode">Analysis engine</label><select id="mode"><option value="18">Full 19 · Depth 18</option><option value="22">Full 19 · Depth 22</option><option value="24">Full 19 · Depth 24</option><option value="14">Full 19 · Depth 14</option><option value="lite">Lite 19 · Depth 14</option><option value="local">Offline · basic</option></select></div>
+<small>Full Stockfish 19 downloads about 95 MB on first use. Deeper searches take longer and use more battery.</small><div class="row"><span id="status"></span><button id="run">Review</button></div><progress id="progress"></progress><hr>
 <div class="row"><button data-do="flip">Flip board</button><button id="toggleAudio"></button></div>
-<p>Move with the arrow keys. The green button steps through the game. Select a flagged move in Summary to revisit it.</p>
+<details><summary>Custom move sounds</summary><p>Add your own short audio clips. They stay in this browser.</p><div id="clips"></div><small id="clipMsg" role="status"></small></details><p>Move with the arrow keys. The green button steps through the game. Select a flagged move in Summary to revisit it.</p>
 <button data-do="about">About Aftermove</button></dialog>
-<dialog id="report"><div class="row"><h2>Game summary</h2><button data-close>✕</button></div><p id="summary"></p><div id="scores"></div><hr><div class="row"><button data-do="jump">Next error</button><button data-do="idea">Best move</button></div></dialog>
+<dialog id="report"><div class="row"><h2>Game summary</h2><button data-close>✕</button></div><p id="summary"></p><div id="legend"></div><div id="scores"></div><hr><div class="row"><button data-do="jump">Next error</button><button data-do="idea">Best move</button></div></dialog>
 <dialog id="export"><div class="row"><h2>Share game</h2><button data-close>✕</button></div><p>Copy the game to share it or save a PGN file.</p><textarea id="output" rows="7" readonly></textarea><div class="row"><button id="copy">Copy PGN</button><button class="primary" id="download">Download PGN</button></div></dialog>
 <dialog id="modal"><div class="row"><h2>Import a game</h2><button id="close">✕</button></div><p>Find completed games by Chess.com username.</p>
 <form id="lookup" class="row"><input id="user" placeholder="Username" required maxlength="50"><button class="primary">Find games</button></form>
 <button hidden id="saved">Open saved game</button><div id="msg" role="alert"></div><select id="month" hidden></select><div id="games"></div><hr>
 <label for="pgn">Or paste a game in PGN format</label><textarea id="pgn" rows="5" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
 <div class="row"><input type="file" id="file" accept=".pgn,.txt"><button class="primary" id="paste">Review</button></div></dialog>
-<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Stockfish 19 Lite loads from this site and runs in your browser. Username searches go to Chess.com. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The app source is in this HTML file. Stockfish 19 Lite is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Aftermove estimates move quality independently. Brilliant flags a top move offering material to a cheaper piece. Great flags a top move after a reversal. Miss flags a lost forced mate. Other labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Full Stockfish 19 loads from this site and runs in your browser. Username searches go to Chess.com. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The app source is in this HTML file. Stockfish 19 is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
 <script id="core">
 // Board indices run from a8 to h1. Scores are in centipawns.
 const files='abcdefgh', sq=i=>files[i%8]+(8-(i>>3)), side=p=>!p?0:p===p.toUpperCase()?1:-1
@@ -298,8 +305,47 @@ function soundIcon(){
 }
 soundIcon()
 // Original short wood impacts. Excite a handful of damped resonances with a noise transient.
+const clips={},clipNames={move:'Move',capture:'Capture',check:'Check',castle:'Castle',mate:'Checkmate'}
+function clipStore(key,file){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('aftermove-audio',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('sounds')
+  open.onerror=()=>reject(open.error)
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('sounds',file===undefined?'readonly':'readwrite'),table=tx.objectStore('sounds')
+   const req=file===undefined?table.get(key):file===null?table.delete(key):table.put(file,key)
+   tx.oncomplete=()=>{db.close();resolve(req.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+function useClip(k,file){
+ if(clips[k]){clips[k].pause();URL.revokeObjectURL(clips[k].src);delete clips[k]}
+ if(file)clips[k]=new Audio(URL.createObjectURL(file))
+ $('label-'+k).textContent=clipNames[k]+(file?' ✓':'')
+ $('clear-'+k).disabled=!file
+}
+$('clips').innerHTML=Object.keys(clipNames).map(k=>'<div class="row"><label id="label-'+k+'" for="clip-'+k+'">'+clipNames[k]+'</label><input type="file" accept="audio/*" id="clip-'+k+'"><button id="clear-'+k+'" disabled>Reset</button></div>').join('')
+for(let k of Object.keys(clipNames)){
+ clipStore(k).then(f=>{if(f&&!clips[k])useClip(k,f)}).catch(()=>{})
+ let input=$('clip-'+k)
+ input.onchange=async()=>{
+  let file=input.files[0];if(!file)return
+  try{
+   if(file.size>2000000)throw Error()
+   const ac=audioCtx??=new AudioContext()
+   const decoded=await ac.decodeAudioData(await file.arrayBuffer())
+   if(decoded.duration>5)throw Error()
+   useClip(k,file);tick({move:'e4',capture:'exd5',check:'Qh5+',castle:'O-O',mate:'Qh4#'}[k])
+  }catch{input.value='';return set('clipMsg','Choose a playable clip under 2 MB and 5 seconds.')}
+  try{await clipStore(k,file);set('clipMsg',clipNames[k]+' saved on this device.')}catch{set('clipMsg','Available for this tab only.')}
+ }
+ $('clear-'+k).onclick=async()=>{input.value='';useClip(k,null);try{await clipStore(k,null);set('clipMsg','Default sound restored.')}catch{set('clipMsg','Could not clear browser storage.')}}
+}
 function tick(move=''){
  if(muted)return
+ const custom=clips[move.includes('#')?'mate':move.includes('+')?'check':move.includes('O-O')?'castle':move.includes('x')?'capture':'move']
+ if(custom){custom.currentTime=0;custom.play().catch(()=>notice('Unable to play clip'));return}
  try{
   let ac=audioCtx??=new AudioContext()
   if(ac.state==='suspended')ac.resume()
@@ -319,19 +365,33 @@ function tick(move=''){
   if(move.includes('#'))knock(.24,518,.32,.065)
  }catch{notice('Audio unavailable in this browser')}
 }
-$('toggleAudio').onclick=$('sound').onclick=()=>{muted=!muted;remember('muted',muted?'yes':'no');soundIcon();if(!muted)tick()}
+$('toggleAudio').onclick=$('sound').onclick=()=>{muted=!muted;if(muted)Object.values(clips).forEach(clip=>clip.pause());remember('muted',muted?'yes':'no');soundIcon();if(!muted)tick()}
+const signs={
+ brilliant:['Brilliant','brilliant','!!'],only:['Great','only','!'],best:['Best','best','★'],excellent:['Excellent','great','👍'],good:['Good','good','✓'],
+ inexact:['Inaccuracy','inexact','?!'],warn:['Mistake','warn','?'],miss:['Miss','miss','×'],bad:['Blunder','bad','??']
+}
+// The classifications are Aftermove estimates based on Stockfish scores.
 function grade(i){
  let a=results[i-1],b=results[i]
  if(!a||!b)return ['','','']
- if(a.best===uci(game.moves[i-1]))return ['Best','best','★']
- let loss=a.cp+b.cp
- return loss>=200?['Blunder','bad','??']:loss>=100?['Mistake','warn','?']:loss>=50?['Inaccuracy','inexact','?!']:loss<=15?['Excellent','great','✓']:['Good','good','✓']
+ if(b.annotation)return b.annotation
+ const m=game.moves[i-1],loss=a.cp+b.cp,before=game.positions[i-1],after=game.positions[i]
+ let verdict
+ if(a.best===uci(m)){
+  const value=p=>values[p.toLowerCase()]||0,price=value(before.b[m.i])-value(before.b[m.j])
+  const offer=price>=300&&a.cp>=-50&&a.cp<300&&!m.p&&legal(after).some(x=>x.j===m.j&&value(after.b[x.i])<price)
+  verdict=offer?signs.brilliant:a.cp>=0&&a.cp<350&&results[i-2]?.cp>100?signs.only:signs.best
+ }else verdict=a.cp>15000&&b.cp>-15000?signs.miss:loss>=200?signs.bad:loss>=100?signs.warn:loss>=50?signs.inexact:loss<=15?signs.excellent:signs.good
+ return b.annotation=verdict
 }
-const flagged=i=>['bad','warn','inexact'].includes(grade(i)[1])
-function badge(i,alt=false){
- let [,cls,mark]=alt?['Best','best','★']:grade(i)
- return mark?'<span class="badge '+cls+'">'+mark+'</span>':''
+const flagged=i=>['bad','warn','inexact','miss'].includes(grade(i)[1])
+function symbolBadge([label,cls,mark]){
+ if(!mark)return ''
+ const artwork=cls==='best'?icon('star'):cls==='great'?'<svg viewBox="0 0 24 24"><path fill="white" d="M2 10H6V21H2ZM8 10L13 3Q16 2 16 5L15 9H21Q23 9 22 13L20 20Q20 21 17 21H8Z"/></svg>':cls==='good'?'<svg viewBox="0 0 24 24"><path d="M4 13L10 19L21 5" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>':mark
+ return '<span class="badge '+cls+'" title="'+label+'" aria-label="'+label+'">'+artwork+'</span>'
 }
+function badge(i,alt=false){return symbolBadge(alt?signs.best:grade(i))}
+$('legend').innerHTML=Object.values(signs).map(v=>'<div>'+symbolBadge(v)+v[0]+'</div>').join('')
 function notation(n){
  return /^[KQRBN]/.test(n)?piece(n[0],true)+n.slice(1):n
 }
@@ -401,7 +461,7 @@ function drawMoves(scroll){
  game.names.forEach((n,k)=>{
   let j=k+1,turn=Math.floor(k/2)+1
   if(k%2===0)html+='<div class="turn"><small>'+turn+'.</small>'
-  html+='<button class="'+(index===j?'on':'')+'" data-i="'+j+'" aria-label="'+n+'">'+notation(n)+(flagged(j)?badge(j):'')+'</button>'
+  html+='<button class="'+(index===j?'on':'')+'" data-i="'+j+'" aria-label="'+n+'">'+notation(n)+badge(j)+'</button>'
   if(k%2||j===game.names.length)html+='</div>'
   if(flagged(j))errors+='<button data-i="'+j+'">'+badge(j)+turn+(k%2?'… ':'. ')+n+' · '+grade(j)[0]+'</button>'
  })
@@ -412,7 +472,7 @@ function drawMoves(scroll){
  }
  $('scores').innerHTML=errors||'<p>No errors flagged so far.</p>'
  $('jump').disabled=!errors
- set('summary',game.names.filter((_,k)=>flagged(k+1)).length+' flagged moves · '+game.names.filter((_,k)=>grade(k+1)[0]==='Best').length+' best moves · '+Math.max(0,results.length-1)+' of '+game.names.length+' reviewed')
+ set('summary',game.names.filter((_,k)=>flagged(k+1)).length+' flagged moves · '+game.names.filter((_,k)=>['Best','Brilliant','Great'].includes(grade(k+1)[0])).length+' best moves · '+Math.max(0,results.length-1)+' of '+game.names.length+' reviewed')
 }
 function draw(scroll=false){
  let {positions,moves,names}=game,i=index,s=positions[i],m=moves[i-1],a=results[i-1],r=results[i]
@@ -427,7 +487,7 @@ function draw(scroll=false){
  if(!i)message='Select Next to review the first move.'
  else if(!legal(s).length)message=check(s)?'Checkmate. The king has no escape.':'Stalemate. There are no legal moves.'
  else if(preview)message='This is the engine’s preferred move.'
- else if(!r)message=$('run').textContent==='Stop'?'Analyzing this position…':'Start a review in settings to evaluate this move.'
+ else if(!r)message=$('run').textContent==='Stop'?'Review in progress…':'Start a review in settings to evaluate this move.'
  else if(flagged(i)&&best)message=(loss>15000?'The mate evaluation changed.':'This loses about '+(loss/100).toFixed(2)+' pawns.')+' Try '+san(before,best,list)+'.'
  else if(threat)message='They are threatening a knight fork on '+sq(threat.j)+'.'
  else if(check(s))message='Check! The opponent must respond to the attack on the king.'
@@ -435,7 +495,7 @@ function draw(scroll=false){
  else if(n.includes('x'))message='This captures the '+({q:'queen',b:'bishop',n:'knight',p:'pawn',r:'rook'})[before.b[m.j].toLowerCase()||'p']+' on '+sq(m.j)+'.'
  else if(r?.best){let replies=legal(s),reply=replies.find(x=>uci(x)===r.best);message=reply?'The strongest reply here is '+san(s,reply,replies)+'.':'Step forward to see the continuation.'}
  else message='Step forward to see the continuation.'
- $('verdict').innerHTML=i?badge(i,preview)+'<span>'+n+(preview?' is best':label?' is '+(['Blunder','Mistake'].includes(label)?'a ':label==='Inaccuracy'?'an ':'')+label.toLowerCase():'')+'</span>':'Start position'
+ $('verdict').innerHTML=i?badge(i,preview)+'<span>'+n+(preview?' is best':label?' is '+(['Blunder','Mistake','Miss'].includes(label)?'a ':label==='Inaccuracy'?'an ':'')+label.toLowerCase():'')+'</span>':'Start position'
  set('advice',message)
  if(alternative&&r){let b=document.createElement('button');b.textContent=preview?'Return':'Show best';b.onclick=()=>$('idea').click();$('advice').append(' ',b)}
  $('idea').disabled=!alternative
@@ -498,24 +558,28 @@ function stop(){
  if(url)URL.revokeObjectURL(url)
  set('run','Review')
 }
-async function review(local=$('mode').value==='local',fallback=false){
+async function review(){
+ const mode=$('mode').value,local=mode==='local',lite=mode==='lite',full=!local&&!lite
+ const depth=lite?14:Number(mode)
+ const engine=local?'Offline':lite?'Stockfish 19 Lite':'Stockfish 19 Full'
+ const loading=full?'Loading full Stockfish 19 (95 MB)…':lite?'Loading Stockfish 19 Lite…':'Starting offline search…'
+ const status=msg=>{set('status',msg);set('reviewState',msg)}
+
  stop();let id=session
- results=[];preview=false;draw();set('run','Stop')
- let engine=local?(fallback?'Offline · Stockfish unavailable':'Offline'):'Stockfish 19 Lite',depth=$('mode').value
- set('status',local?'Starting offline search…':'Loading Stockfish 19…')
+ results=[];preview=false;set('run','Stop');status(loading);draw()
+ $('reviewState').hidden=false
  function fail(){
   if(id!==session)return
-  if(!local){notice('Stockfish unavailable. Using basic analysis.');return review(true,true)}
-  stop();set('status','Search stopped. Try a different browser.')
+  stop();status(engine+' stopped. Tap to retry in settings.');draw()
  }
  function advance(){
   if(id!==session)return
   clearTimeout(timer)
   let k=results.length,s=game.positions[k]
-  set('status',engine+' · '+k+'/'+game.positions.length)
+  status(engine+(local?'':' · Depth '+depth)+' · '+k+'/'+game.positions.length)
   draw()
-  if(!s){stop();return}
-  timer=setTimeout(fail,30000)
+  if(!s){stop();$('reviewState').hidden=true;return}
+  timer=setTimeout(fail,full?300000:60000)
   if(!legal(s).length){results.push({cp:check(s)?-30000:0});return advance()}
   if(local)worker.postMessage(s)
   else{
@@ -524,17 +588,22 @@ async function review(local=$('mode').value==='local',fallback=false){
   }
  }
  try{
-  timer=setTimeout(fail,45000)
+  timer=setTimeout(fail,full?300000:60000)
   let code=$('core').textContent+'\nonmessage=e=>postMessage(search(e.data,2))'
   if(local)url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
-  worker=new Worker(local?url:'./stockfish-19-lite-single.js')
+  worker=new Worker(local?url:full?'./stockfish-19-single.js':'./stockfish-19-lite-single.js')
   worker.onerror=fail
   let cp
   worker.onmessage=({data})=>{
    if(id!==session)return
    if(local){results.push(data);return advance()}
    data=String(data).trim()
-   if(data==='uciok')worker.postMessage('isready')
+   if(data==='uciok'){
+    worker.postMessage('setoption name UCI_LimitStrength value false')
+    worker.postMessage('setoption name Skill Level value 20')
+    if(full)worker.postMessage('setoption name Hash value 64')
+    worker.postMessage('isready')
+   }
    if(data==='readyok')return advance()
    let match=String(data).match(/score (cp|mate) (-?\d+)/)
    if(match)cp=match[1]==='cp'?+match[2]:Math.sign(+match[2])*(30000-Math.abs(+match[2]))
@@ -546,8 +615,9 @@ async function review(local=$('mode').value==='local',fallback=false){
   if(local)advance();else worker.postMessage('uci')
  }catch{fail()}
 }
-$('run').onclick=()=>{if($('run').textContent==='Stop'){stop();set('status','Stopped');draw()}else review()}
-$('mode').onchange=()=>review()
+$('run').onclick=()=>{if($('run').textContent==='Stop'){stop();set('status','Stopped');$('reviewState').hidden=true;draw()}else review()}
+if(['14','18','22','24','lite','local'].includes(remember('reviewMode')))$('mode').value=remember('reviewMode')
+$('mode').onchange=()=>{remember('reviewMode',$('mode').value);review()}
 function loadGame(raw,sample=false,user=''){
  try{
   let parsed=parse(raw)
