@@ -199,7 +199,7 @@ const sounds = {}
 let lastCue = null
 
 function playCue(key) {
-  if (muted || !soundNames[key]) return false
+  if (muted || !soundNames[key] || !document.documentElement.hasAttribute('data-recordings')) return false
   const sound = (sounds[key] ??= new Audio(`audio/${soundNames[key]}.mp3`))
   if (lastCue) lastCue.pause()
   lastCue = sound
