@@ -1,4 +1,4 @@
-// Animate the real destination piece from its previous square.
+// Chess.com-style snappy ease-out slide physics.
 // Use the pre-move board for special moves, including en passant and castling.
 function animateMove(prior, now, alternate = null) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -11,7 +11,7 @@ function animateMove(prior, now, alternate = null) {
   if (!move || !before) return
 
   const cell = j => $('board').querySelector(`[data-square="${sq(j)}"]`)
-  const duration = 275
+  const duration = 180
   const dir = flipped ? -1 : 1
 
   function slide(i, j, promotion) {
@@ -33,7 +33,7 @@ function animateMove(prior, now, alternate = null) {
     node.classList.add('moving')
     const anim = node.animate(
       [{ transform: `translate(${x}%, ${y}%)` }, { transform: 'translate(0, 0)' }],
-      { duration, easing: 'cubic-bezier(.23,.69,.27,1)' }
+      { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
     )
     anim.onfinish = () => {
       if (original) node.innerHTML = original
@@ -51,21 +51,21 @@ function animateMove(prior, now, alternate = null) {
   const captured = type === 'p' && move.j === before.ep ? move.j + 8 * before.t : move.j
   if (before.b[captured]) {
     if (reverse) {
-      cell(captured).querySelector('.piece')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration })
+      cell(captured).querySelector('.piece')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130 })
     } else {
       const ghost = document.createElement('div')
       ghost.className = 'ghost'
       ghost.innerHTML = piece(before.b[captured])
       cell(captured).append(ghost)
       ghost.animate(
-        [{ opacity: 1 }, { opacity: 0, transform: 'scale(.72)' }],
-        { duration }
+        [{ opacity: 1 }, { opacity: 0, transform: 'scale(.82)' }],
+        { duration: 110, easing: 'ease-out' }
       ).onfinish = () => ghost.remove()
     }
   }
 
   $('board').querySelector('.badge')?.animate(
-    [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }],
-    { delay: 150, duration: 120, fill: 'backwards' }
+    [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }],
+    { delay: 110, duration: 130, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' }
   )
 }

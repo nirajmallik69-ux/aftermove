@@ -21,6 +21,8 @@ function captures(state, white) {
 }
 
 function drawPlayers(state) {
+  const stats = typeof gameStats === 'function' ? gameStats() : null
+
   for (const white of [true, false]) {
     const top = white === flipped
     const color = white ? 'White' : 'Black'
@@ -29,7 +31,8 @@ function drawPlayers(state) {
     const rawElo = game.tags[`${color}Elo`] || game.ratings?.[color] || ''
     const elo = /^\d+$/.test(String(rawElo).trim()) ? String(rawElo).trim() : ''
     const avatarUrl = game.avatars?.[color] || ''
-    const renderKey = `${name}|${elo}|${avatarUrl}|${top}`
+    const statText = stats ? `${stats[color].accuracy}% · ~${stats[color].rating}` : ''
+    const renderKey = `${name}|${elo}|${avatarUrl}|${top}|${statText}`
 
     if (el.dataset.renderKey !== renderKey) {
       el.dataset.renderKey = renderKey
@@ -37,10 +40,11 @@ function drawPlayers(state) {
         ? `<button title="Board settings" data-do="settings">${icon('gear')}</button>`
         : ''
       const fallback = portrait(color.toLowerCase())
+      const ratingBadge = statText ? `<span class="perf" title="Accuracy and estimated game rating">${statText}</span>` : ''
 
       el.innerHTML =
         `<div class="avatar">${fallback}</div>`
-        + `<div class="details"><div class="name"></div><div class="caps"></div></div>`
+        + `<div class="details"><div class="name"></div><div class="caps"></div>${ratingBadge}</div>`
         + settingsBtn
 
       if (avatarUrl) {
@@ -48,7 +52,6 @@ function drawPlayers(state) {
         const img = document.createElement('img')
         img.alt = ''
         img.decoding = 'async'
-        img.referrerPolicy = 'no-referrer'
         img.src = avatarUrl
         img.onerror = () => { avatarBox.innerHTML = fallback }
         avatarBox.replaceChildren(img)
@@ -65,6 +68,29 @@ function drawPlayers(state) {
 
     el.querySelector('.caps').innerHTML = captures(state, white)
   }
+}
+
+function kingOutcomeBadge(state, squareIndex) {
+  if (index !== game.moves.length || preview) return ''
+  const pieceAt = state.b[squareIndex]
+  if (pieceAt !== 'K' && pieceAt !== 'k') return ''
+  const isWhite = pieceAt === 'K'
+  const res = game.result
+  if (!res || res === '*') return ''
+
+  if (res === '1/2-1/2') {
+    return '<span class="badge draw" title="Draw" aria-label="Draw">½</span>'
+  }
+
+  const won = (res === '1-0' && isWhite) || (res === '0-1' && !isWhite)
+  if (won) {
+    return '<span class="badge win" title="Winner" aria-label="Winner"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M3 18h18v2H3v-2zm0-2 2-9 4.5 4L12 5l2.5 6L19 7l2 9H3z"/></svg></span>'
+  }
+
+  const mated = check(state) && !legal(state).length
+  return mated
+    ? '<span class="badge loss" title="Checkmated" aria-label="Checkmated">#</span>'
+    : '<span class="badge loss" title="Lost" aria-label="Lost">×</span>'
 }
 
 let lastBoard
@@ -87,7 +113,8 @@ function drawBoard(state, move, threat) {
 
     const rankLabel = k % 8 ? '' : `<small>${sq(j)[1]}</small>`
     const fileLabel = k < 56 ? '' : `<small class="file">${sq(j)[0]}</small>`
-    const moveBadge = move?.j === j ? badge(index, preview) : ''
+    const kingBadge = kingOutcomeBadge(state, j)
+    const moveBadge = kingBadge || (move?.j === j ? badge(index, preview) : '')
 
     html += `<div class="${classes}" data-square="${sq(j)}">${rankLabel}${fileLabel}${piece(p)}${moveBadge}</div>`
   }
@@ -222,7 +249,11 @@ function drawMoves(scroll) {
   const bookCount = game.names.filter((_, k) => grade(k + 1)[0] === 'Book').length
   const flaggedCount = game.names.filter((_, k) => flagged(k + 1)).length
   const bestCount = game.names.filter((_, k) => ['Best', 'Brilliant', 'Great'].includes(grade(k + 1)[0])).length
-  set('summary', `${bookCount} book moves · ${flaggedCount} flagged moves · ${bestCount} best moves · ${Math.max(0, results.length - 1)} of ${game.names.length} reviewed`)
+  const stats = typeof gameStats === 'function' ? gameStats() : null
+  const ratingLine = stats
+    ? ` · White ${stats.White.accuracy}% (~${stats.White.rating}) · Black ${stats.Black.accuracy}% (~${stats.Black.rating})`
+    : ''
+  set('summary', `${bookCount} book moves · ${flaggedCount} flagged moves · ${bestCount} best moves · ${Math.max(0, results.length - 1)} of ${game.names.length} reviewed${ratingLine}`)
 }
 
 function draw(scroll = false) {

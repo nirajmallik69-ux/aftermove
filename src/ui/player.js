@@ -24,7 +24,7 @@ $('play').onclick = () => {
   if (index === game.moves.length) go(0, true)
   $('play').innerHTML = icon('pause')
   $('play').title = 'Pause'
-  autoplay = setInterval(() => go(index + 1, false, true), 1150)
+  autoplay = setInterval(() => go(index + 1, false, true), 800)
 }
 
 $('advance').onclick = () => go(preview ? index : index === game.moves.length ? 0 : index + 1)

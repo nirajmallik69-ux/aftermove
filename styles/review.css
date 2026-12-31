@@ -194,12 +194,22 @@ section {
   color: #aaa;
 }
 
+.perf {
+  font-size: 12px;
+  color: #b8d88a;
+  font-weight: 600;
+}
+
 .caps {
   display: flex;
   align-items: center;
   height: 1.1em;
   color: #b6b3ae;
   font-weight: 500;
+}
+
+.caps:empty {
+  display: none;
 }
 
 .caps svg {
@@ -1048,6 +1058,18 @@ summary {
 
 .only {
   --tone: #5c8bb0;
+}
+
+.win {
+  --tone: #81b64c;
+}
+
+.loss {
+  --tone: #b33430;
+}
+
+.draw {
+  --tone: #8b8987;
 }
 
 #legend {

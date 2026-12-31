@@ -71,6 +71,46 @@ function grade(i) {
 
 const flagged = i => ['bad', 'warn', 'inexact', 'miss'].includes(grade(i)[1])
 
+function gameStats() {
+  if (!game || results.length < game.positions.length) return null
+  const buckets = { White: [], Black: [] }
+
+  for (let i = 1; i <= game.moves.length; i++) {
+    const a = results[i - 1]
+    const b = results[i]
+    if (!a || !b) continue
+    const epLoss = Math.max(0, winProb(a.cp) - winProb(-b.cp))
+    const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-4.354 * epLoss) - 3.1669))
+    buckets[i % 2 === 1 ? 'White' : 'Black'].push(acc)
+  }
+
+  const numElo = c => {
+    const v = game.tags[`${c}Elo`] || game.ratings?.[c] || ''
+    return /^\d+$/.test(String(v).trim()) ? Number(String(v).trim()) : null
+  }
+  const wElo = numElo('White')
+  const bElo = numElo('Black')
+  const base = wElo && bElo ? (wElo + bElo) / 2 : (wElo || bElo || 1500)
+
+  const out = {}
+  for (const color of ['White', 'Black']) {
+    const list = buckets[color]
+    const accuracy = list.length ? list.reduce((s, x) => s + x, 0) / list.length : 100
+    const isWhite = color === 'White'
+    const resultBonus = game.result === '1-0'
+      ? (isWhite ? 80 : -80)
+      : game.result === '0-1'
+        ? (isWhite ? -80 : 80)
+        : 0
+    const rating = Math.max(
+      400,
+      Math.min(3200, Math.round((base + (accuracy - 72) * 14 + resultBonus) / 50) * 50)
+    )
+    out[color] = { accuracy: accuracy.toFixed(1), rating }
+  }
+  return out
+}
+
 function symbolBadge([label, cls, mark]) {
   if (!mark) return ''
   const artwork = cls === 'book'
