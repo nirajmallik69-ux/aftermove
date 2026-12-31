@@ -52,9 +52,9 @@ async function review() {
 
   const total = game.positions.length
   const poolSize = Math.min(workerCount(mode), Math.max(1, total))
-  const baseBudget = depth <= 14 ? 200 : depth <= 18 ? 350 : depth <= 22 ? 700 : 1200
+  const baseBudget = depth <= 14 ? 250 : depth <= 18 ? 450 : depth <= 22 ? 800 : 1300
   const activePositions = game.positions.filter(s => legal(s).length > 1).length
-  const targetTotalMs = depth <= 18 ? 22000 : depth <= 22 ? 40000 : 65000
+  const targetTotalMs = depth <= 18 ? 25000 : depth <= 22 ? 42000 : 65000
   const moveBudget = Math.min(
     baseBudget,
     Math.max(120, Math.floor((targetTotalMs * poolSize) / Math.max(1, activePositions)))

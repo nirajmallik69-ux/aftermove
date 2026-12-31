@@ -51,7 +51,10 @@ function grade(i) {
         ? signs.only
         : signs.best
   } else if (a.cp > 15000 && b.cp > -15000) {
-    verdict = -b.cp < -200 ? signs.bad : signs.miss
+    // Only flag Miss if a quick mate (<= 3 moves) was missed or the advantage dropped below +5.00.
+    if (-b.cp < -200) verdict = signs.bad
+    else if (a.cp >= 29997 || -b.cp < 500) verdict = signs.miss
+    else verdict = epLoss > 0.20 ? signs.bad : epLoss > 0.10 ? signs.warn : epLoss > 0.05 ? signs.inexact : epLoss > 0.02 ? signs.good : signs.excellent
   } else if (a.cp >= -15000 && b.cp > 15000) {
     verdict = signs.bad
   } else if (epLoss > 0.20) {
@@ -95,16 +98,21 @@ function gameStats() {
   const out = {}
   for (const color of ['White', 'Black']) {
     const list = buckets[color]
-    const accuracy = list.length ? list.reduce((s, x) => s + x, 0) / list.length : 100
+    let accuracy = 100
+    if (list.length) {
+      const arith = list.reduce((s, x) => s + x, 0) / list.length
+      const harm = list.length / list.reduce((s, x) => s + 1 / Math.max(10, x), 0)
+      accuracy = 0.5 * arith + 0.5 * harm
+    }
     const isWhite = color === 'White'
     const resultBonus = game.result === '1-0'
-      ? (isWhite ? 80 : -80)
+      ? (isWhite ? 120 : -180)
       : game.result === '0-1'
-        ? (isWhite ? -80 : 80)
+        ? (isWhite ? -180 : 120)
         : 0
     const rating = Math.max(
-      400,
-      Math.min(3200, Math.round((base + (accuracy - 72) * 14 + resultBonus) / 50) * 50)
+      100,
+      Math.min(3200, Math.round((base + (accuracy - 75) * 12 + resultBonus) / 50) * 50)
     )
     out[color] = { accuracy: accuracy.toFixed(1), rating }
   }
