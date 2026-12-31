@@ -1,0 +1,63 @@
+body.landing{background:radial-gradient(ellipse at 25% 40%,#2d3128,transparent 56%),#1c1c1a}
+.landing nav,.landing main,body:not(.landing) #home{display:none}
+#home{width:min(1100px,90%);min-height:100svh;margin:auto;display:flex;flex-direction:column;font-family:system-ui,sans-serif}
+.mast,.wordmark,.home-actions,.home-foot,.micro,#ready{display:flex;align-items:center}
+.mast,.home-foot{justify-content:space-between}
+.mast{padding:26px 0;border-bottom:1px solid #ffffff12}
+.wordmark{font-size:25px;letter-spacing:-1.2px;gap:7px;font-weight:850}
+#logoMark svg{width:30px;height:38px}
+.home-actions{gap:18px;color:#bbb}
+.home-grid{margin:auto 0;display:grid;grid-template-columns:1fr minmax(400px,47%);align-items:center;gap:6%;padding:clamp(25px,5vh,70px) 2%}
+.emblem{width:min(250px,60%);margin:0 0 22px -12px}
+.intro h1{font-size:clamp(46px,5vw,70px);letter-spacing:-.055em;line-height:1.04;margin:0;font-weight:800}
+.intro em{color:#a7d56b;font-style:normal}
+.intro p{font-weight:400;color:#c2c3bb;font-size:clamp(16px,1.4vw,19px);line-height:1.55;max-width:415px;margin:22px 0}
+#ready{font-size:13px;color:#b4cf92;gap:9px}
+#ready i{background:#9bcf60;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #83b94f18}
+.import-card{background:#2a2926;border:1px solid #ffffff12;box-shadow:0 20px 70px #0003;border-radius:22px;padding:clamp(22px,3vw,40px);min-width:0}
+.import-card h2{font-size:clamp(25px,2.2vw,30px);margin:0 0 24px;letter-spacing:-1px}
+.providers{display:flex;align-items:stretch;padding:4px;border-radius:11px;background:#1e1d1b;margin-bottom:26px;gap:2px}
+.providers button{padding:12px 6px;flex:1;font-size:14px;gap:6px;color:#b4b2ac;border-radius:8px}
+.providers button:first-child{flex:1.35}
+.providers button[aria-pressed=true]{background:#44433e;color:white;box-shadow:0 1px 6px #0003}
+.providers svg{width:18px;height:21px}.providers #sourceKnight svg{width:23px}
+.providers button:last-child span{font-size:18px;line-height:1}
+.import-card label{display:block;font-size:14px;color:#deddd8;margin-bottom:9px}
+.import-card input,.import-card textarea,.import-card select{width:100%;font-weight:450;background:#1d1c1a;border:1px solid #494843;padding:15px;border-radius:9px}
+.import-card input:focus,.import-card textarea:focus{outline:2px solid #9bcf6099}
+.import-card .primary{width:100%;padding:15px 12px;border-radius:9px;margin-top:18px;background:#81b64c;box-shadow:0 3px 0 #527d2a;font-size:17px}
+.import-card .primary span{font-size:20px}
+.home-foot{margin-top:28px;border-top:1px solid #ffffff16;padding-top:20px;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#c5c4bf}
+#saved,#more{color:#b6db8b}
+#msg{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#msg:not(:empty),#month,#more{margin-top:17px}
+#games{scrollbar-width:thin}
+#games button{padding:13px 12px;border-radius:8px;background:#35342f;font-size:14px;display:grid;gap:5px;overflow-wrap:anywhere}
+#games button small{color:#bcbab4;font-weight:400}
+#games:not(:empty){margin-top:8px}
+#pgntab textarea{margin:0 0 10px}
+.filePick{position:relative;cursor:pointer;color:#bee599!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filePick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filePick:focus-within{outline:1px solid #a5cf74}
+.micro{color:#999991;font-size:13px;font-weight:500;justify-content:center;gap:18px;padding:24px 0;border-top:1px solid #ffffff0d}
+.micro span+span:before{content:"•";margin-right:18px;color:#62635d}
+#install{padding:30px;text-align:center;border-radius:20px;background:#292a26}
+#install::backdrop{background:#11120fd9;backdrop-filter:blur(10px)}
+#bootKnight{width:78px;height:78px;margin:0 auto 12px;background:#424e34;border-radius:20px;color:#bbe47b}
+#install .row{font:500 14px system-ui;color:#c3c6ba}
+#install progress{height:13px}
+#install #percent{color:#b4dd79}
+#board .piece{pointer-events:none}
+#board .moving{z-index:5;position:relative;will-change:transform}
+#board .ghost{position:absolute;inset:0;pointer-events:none}
+@media(max-width:840px){
+ #home{width:min(92%,500px)}.mast{padding:15px 0}.wordmark{font-size:21px}
+ .home-grid{display:flex;flex-direction:column;gap:22px;padding:25px 0}
+ .intro{width:100%}.intro h1{font-size:clamp(35px,8.5vw,46px)}
+ .intro p{font-size:15px;margin:12px 0}.emblem{float:right;width:34%;margin:4px 0}
+ .import-card{width:100%;padding:22px}.providers button{font-size:13px;gap:3px}
+ .micro{font-size:11px;gap:7px}.micro span+span:before{margin-right:7px}
+ .home-actions{font-size:12px;gap:9px}
+}
+@media(max-width:390px){.providers button{font-size:12px;padding:12px 2px}.micro span+span:before{display:none}.micro{justify-content:space-between}.wordmark{font-size:18px}.home-actions svg{width:19px}}
+
