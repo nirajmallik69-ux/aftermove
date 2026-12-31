@@ -2,6 +2,15 @@ name: Publish Aftermove
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/*.md'
+      - 'README.md'
+      - 'SUPPORT.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'CODE_OF_CONDUCT.md'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,21 +30,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - name: Assemble site and verify Stockfish 19
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Build and verify Stockfish 19
         shell: bash
         run: |
-          set -euo pipefail
-          mkdir site
-          git archive HEAD -- . ':!.github' | tar -x -C site
-          cd site
-          base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2
-          for ext in js wasm; do
-            curl -fLsS --retry 4 -O "$base/stockfish-19-single.$ext"
-          done
-          echo 'e0e7d840d43fdd3070ff90390573dc75f89ff36798ac94b9daf1e5a83343fd08  stockfish-19-single.js' | sha256sum -c -
-          echo '991bede2f253ebb08ff01fcc48270f4b9c8e66b12d5bd5f8d6f52eb3e3b3a740  stockfish-19-single.wasm' | sha256sum -c -
+          if [[ "$GITHUB_REPOSITORY" == "nirajmallik69-ux/aftermove" ]]; then
+            npm run build -- --recordings
+          else
+            npm run build
+          fi
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
