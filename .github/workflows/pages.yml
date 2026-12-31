@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir site
-          cp index.html LICENSE README.md stockfish-19-lite-single.* site/
+          git archive HEAD -- . ':!.github' | tar -x -C site
           cd site
           base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2
           for ext in js wasm; do
