@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a problem with imports, review, playback or the interface.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use [private disclosure](https://github.com/nirajmallik69-ux/aftermove/blob/main/SECURITY.md) for security concerns. Remove player names and private links.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Chess.com import
+        - Lichess import
+        - PGN import
+        - Engine setup or analysis
+        - Opening or move grade
+        - Board, sound or controls
+        - Local build or documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "Open the sample game, flip the board, then select Next error."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include the move number and engine setting for analysis problems.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and version
+      placeholder: "Firefox on Android, portrait, hosted site or commit ID"
+    validations:
+      required: true
+  - type: textarea
+    id: pgn
+    attributes:
+      label: Minimal anonymized PGN
+      render: text
