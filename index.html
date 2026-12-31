@@ -1,0 +1,300 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aftermove · Chess review</title>
+<style>
+*{box-sizing:border-box}body{background:#101418;color:#eef2f4;font:15px system-ui;margin:0}header,main,footer{max-width:1060px;margin:auto;padding:18px 24px}header,.row,.player,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #2a3037}strong{font-size:23px;letter-spacing:-1px}em,b{color:#81e3b7;font-style:normal}button,input,select,textarea{font:inherit;color:inherit;background:#283038;border:0;border-radius:9px;padding:10px 14px;min-width:0}button,select{cursor:pointer}button:hover{filter:brightness(1.22)}button:disabled{opacity:.45}.primary{background:#87e6b9;color:#11271e;font-weight:700}main{display:grid;grid-template-columns:1.25fr 1fr;gap:32px}#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;overflow:hidden;border-radius:9px;container-type:inline-size}.cell{position:relative;display:grid;place-items:center;background:#ebead7;font:10cqw/1 'Segoe UI Symbol','DejaVu Sans',serif;color:#192129}.dark{background:#679886}.lit{background:#e8d567}.dark.lit{background:#bcad47}.cell small{position:absolute;font:bold 1.9cqw system-ui;color:#285444;left:3%;top:1%}.dark small{color:white}.cell .file{top:auto;bottom:1%;left:auto;right:4%}.white{color:white;-webkit-text-stroke:.27cqw #16212a}.player{padding:10px 0;font-weight:650}.player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{margin-top:12px}nav button{flex:1;font-size:20px}section,aside{min-width:0}article,dialog{background:#1a2026;border:1px solid #30373e;border-radius:16px;padding:18px;color:inherit}article{margin:8px 0 14px}h2,h3,p{margin:0 0 12px}small,footer,p{color:#a6b3bc}small,footer{font-size:13px}#graph{width:100%;height:90px;cursor:pointer;margin:12px 0;background:#343e48;border-radius:8px}#moves{display:grid;grid-template-columns:36px 1fr 1fr;max-height:245px;overflow:auto;align-items:center;gap:3px}#moves button{text-align:left;background:transparent;padding:8px}#moves button:hover,#moves button.on{background:#36454d}.bad{color:#ff8882}.warn{color:#ffc576}.best{color:#85dfb7}#moves i{float:right;font-style:normal}dialog{width:min(470px,95%)}dialog::backdrop{background:#03070bc9}input,textarea{width:100%}textarea{margin:8px 0;resize:vertical}hr{border:0;border-top:1px solid #364047;margin:18px 0}#games{max-height:210px;overflow:auto}#games button{display:block;width:100%;text-align:left;margin-top:6px}a{color:#84dbba}#msg{color:#ffb398;margin:8px 0}#advice{min-height:44px}select{font-size:13px}footer{text-align:center}progress{accent-color:#81e3b7;width:100%}@media(max-width:760px){main{grid-template-columns:1fr;gap:8px}main,header{padding:10px 14px}article{padding:14px}header small{display:none}}
+</style>
+<header><strong><em>♞</em> Aftermove</strong><small>Unlimited chess review</small><button class="primary" id="open">＋ Import game</button></header>
+<main><section><div class="player" id="top"></div><div id="board"></div><div class="player" id="bottom"></div>
+<nav><button id="flip" title="Flip board">↻</button><button id="first" title="Start">⇤</button><button id="prev" title="Previous">←</button><button id="next" title="Next">→</button><button id="last" title="End">⇥</button></nav></section>
+<aside><article><div class="row"><h3 id="title">Sample game</h3><select id="mode" aria-label="Analysis engine"><option value="10">Stockfish · 10</option><option value="14">Stockfish · 14</option><option value="local">Offline · basic</option></select></div>
+<div class="row"><small id="status" aria-live="polite"></small><button id="run">Review</button></div>
+<progress id="progress"></progress><svg id="graph" viewBox="0 0 400 90" preserveAspectRatio="none"></svg>
+<div class="row"><small>White evaluation</small><b id="eval"></b></div><hr>
+<h2 id="verdict"></h2><p id="advice"></p><div class="row"><button id="idea">Show best move</button><button id="jump">Next error →</button></div></article>
+<article><div class="row"><h3>Moves</h3><small id="summary"></small></div><div id="moves"></div></article></aside></main>
+<footer>For finished games only · Independent of Chess.com · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> · <button id="about">About &amp; license</button></footer>
+<dialog id="modal"><div class="row"><h2>Import a game</h2><button id="close">✕</button></div><p>Find completed games by Chess.com username.</p>
+<form id="lookup" class="row"><input id="user" placeholder="Username" required maxlength="50"><button class="primary">Find games</button></form>
+<div id="msg" role="alert"></div><select id="month" hidden></select><div id="games"></div><hr>
+<label for="pgn">Or paste a game in PGN format</label><textarea id="pgn" rows="5" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
+<div class="row"><input type="file" id="file" accept=".pgn,.txt"><button class="primary" id="paste">Review</button></div></dialog>
+<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Stockfish downloads from jsDelivr. Username searches go to Chess.com. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. This HTML file contains the source. Stockfish.js 17.1 is a separate GPLv3 engine.</p><form method="dialog"><button>Close</button></form></dialog>
+<script id="core">
+// Board indices run from a8 to h1. Scores are in centipawns.
+const files='abcdefgh', sq=i=>files[i%8]+(8-(i>>3)), side=p=>!p?0:p===p.toUpperCase()?1:-1
+const initial={b:[...'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR'].map(p=>p==='.'?'':p),t:1,c:'KQkq',ep:-1}
+const bishop=[[-1,-1],[-1,1],[1,-1],[1,1]],rook=[[0,1],[0,-1],[1,0],[-1,0]],queen=rook.concat(bishop),knight=queen.slice(4).flatMap(([x,y])=>[[2*x,y],[x,2*y]])
+function step(i,x,y){
+ let j=i+x+y*8
+ return i%8+x<0||i%8+x>7||j<0||j>63?-1:j
+}
+function attacked(b,i,t){
+ for(let [x,y] of knight)if(b[step(i,x,y)]===(t===1?'N':'n'))return true
+ for(let [x,y] of queen){
+  for(let j=step(i,x,y),d=1;j>=0;j=step(j,x,y),d++){
+   if(!b[j])continue
+   if(side(b[j])===t){
+    let p=b[j].toLowerCase()
+    if(p==='q'||p===(x*y?'b':'r')||d===1&&(p==='k'||p==='p'&&x&&y===t))return true
+   }
+   break
+  }
+ }
+ return false
+}
+const check=s=>attacked(s.b,s.b.indexOf(s.t===1?'K':'k'),-s.t)
+function play(s,m){
+ let {i,j,p}=m,{t,c}=s,b=s.b.slice(),v=b[i].toLowerCase()
+ if(v==='p'&&j===s.ep)b[j+t*8]=''
+ if(v==='k'){
+  c=c.replace(t===1?/[KQ]/g:/[kq]/g,'')
+  if(Math.abs(i-j)===2){let r=j>i?i+3:i-4;b[(i+j)/2]=b[r];b[r]=''}
+ }
+ for(let k of [i,j])if(k===0||k===7||k===56||k===63)c=c.replace(({0:'q',7:'k',56:'Q',63:'K'})[k],'')
+ b[j]=p?(t===1?p:p.toLowerCase()):b[i];b[i]=''
+ return {b,t:-t,c,ep:v==='p'&&Math.abs(i-j)===16?(i+j)/2:-1}
+}
+function legal(s){
+ let {b,t,c,ep}=s,out=[]
+ for(let i=0;i<64;i++){
+  if(side(b[i])!==t)continue
+  let v=b[i].toLowerCase()
+  function add(j,p=''){
+   let m={i,j,p},n=play(s,m)
+   if(!attacked(n.b,n.b.indexOf(t===1?'K':'k'),-t))out.push(m)
+  }
+  if(v==='p'){
+   for(let x of [-1,0,1]){
+    let j=step(i,x,-t)
+    if(j<0||(x?side(b[j])!==-t&&j!==ep:!!b[j]))continue
+    if(j<8||j>=56)for(let p of 'QRBN')add(j,p)
+    else add(j)
+    if(!x&&(i>>3)===(t===1?6:1)&&!b[j-8*t])add(j-8*t)
+   }
+   continue
+  }
+  for(let [x,y] of ({n:knight,b:bishop,r:rook,k:queen,q:queen})[v]){
+   for(let j=step(i,x,y);j>=0&&side(b[j])!==t;j=step(j,x,y)){
+    add(j)
+    if(b[j]||v==='n'||v==='k')break
+   }
+  }
+  if(v==='k'&&!check(s))for(let d of [-1,1]){
+   let key=d===1?'K':'Q'
+   if(c.includes(t===1?key:key.toLowerCase())&&!b[i+d]&&!b[i+2*d]&&(d===1||!b[i-3])&&!attacked(b,i+d,-t))add(i+2*d)
+  }
+ }
+ return out
+}
+const uci=m=>sq(m.i)+sq(m.j)+m.p.toLowerCase()
+function san(s,m,list){
+ let {i,j,p}=m,v=s.b[i].toUpperCase(),cap=s.b[j]||v==='P'&&s.ep===j
+ if(v==='K'&&Math.abs(i-j)===2)return j>i?'O-O':'O-O-O'
+ let a=list.filter(x=>x.i!==i&&x.j===j&&s.b[x.i]===s.b[i])
+ let dis=!a.length?'':a.every(x=>x.i%8!==i%8)?sq(i)[0]:a.every(x=>(x.i>>3)!==(i>>3))?sq(i)[1]:sq(i)
+ return (v==='P'?cap?sq(i)[0]:'':v+dis)+(cap?'x':'')+sq(j)+(p?'='+p:'')
+}
+function parse(raw){
+ let tags=Object.fromEntries([...raw.matchAll(/^\s*\[(\w+)\s+"(.*)"\s*\]\s*$/gm)].map(m=>[m[1],m[2]]))
+ if(tags.FEN&& !tags.FEN.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - '))throw Error('Choose a standard game from the starting position.')
+ let body=raw.replace(/^\s*\[.*\]\s*$/gm,' ').replace(/\{[^}]*\}|;[^\n]*|\$\d+|\d+\.+/g,' ')
+ while(/\([^()]*\)/.test(body))body=body.replace(/\([^()]*\)/g,' ')
+ let positions=[initial],moves=[],names=[],result=tags.Result||'*'
+ for(let token of body.trim().split(/\s+/)){
+  if(['1-0','0-1','1/2-1/2','*'].includes(token)){result=token;break}
+  let key=token.replace(/[+#!?]/g,'').replace(/0/g,'O')
+  if(!key)continue
+  let s=positions.at(-1),list=legal(s),m=list.find(x=>san(s,x,list)===key)
+  if(!m)throw Error('Cannot read '+token.slice(0,24)+' on move '+(1+Math.floor(moves.length/2))+'. Use one standard PGN.')
+  moves.push(m);positions.push(play(s,m));names.push(token.replace(/[!?]/g,''))
+ }
+ if(!moves.length)throw Error('Paste a completed game first.')
+ return {positions,moves,names,tags,result}
+}
+const values={p:100,n:320,b:335,r:500,q:900,k:0}
+function score(s){
+ let total=0
+ s.b.forEach((p,i)=>{
+  if(!p)return
+  let v=p.toLowerCase(),center=7-Math.abs(i%8-3.5)-Math.abs((i>>3)-3.5)
+  total+=side(p)*(values[v]+center*({p:4,n:8,b:4,q:1,r:0,k:-4})[v]+(v==='p'?5*(side(p)>0?6-(i>>3):(i>>3)-1):0))
+ })
+ return total*s.t
+}
+function search(s,d,alpha=-50000,beta=50000){
+ let l=legal(s)
+ if(!l.length)return {cp:check(s)?-30000-d:0}
+ let best,cp=-50000
+ if(d<=0){
+  cp=score(s)
+  if(d<=-2||cp>=beta)return {cp}
+  if(!check(s))l=l.filter(m=>s.b[m.j]||m.p)
+  else cp=-50000
+ }
+ l.sort((a,b)=>Number(!!s.b[b.j])-Number(!!s.b[a.j]))
+ for(let m of l){
+  let value=-search(play(s,m),d-1,-beta,-alpha).cp
+  if(value>cp){cp=value;best=m}
+  alpha=Math.max(cp,alpha)
+  if(alpha>=beta)break
+ }
+ return {cp,best:best&&uci(best)}
+}
+</script><script>
+const $=id=>document.getElementById(id), set=(id,v)=>$(id).textContent=v
+let game,index=0,flipped=false,preview=false,results=[],worker,url,timer,session=0
+function grade(i){
+ let a=results[i-1],b=results[i]
+ if(!a||!b)return ['','', '']
+ if(a.best===uci(game.moves[i-1]))return ['Best','best','★']
+ let loss=a.cp+b.cp
+ return loss>=200?['Blunder','bad','??']:loss>=100?['Mistake','warn','?']:loss>=50?['Inaccuracy','warn','?!']:['Good','','']
+}
+function draw(scroll=false){
+ let {positions,moves,names,tags,result}=game,i=index,s=positions[i],m=moves[i-1],a=results[i-1],r=results[i]
+ let before=positions[i-1],list=a?.best?legal(before):[],best=list.find(x=>uci(x)===a.best)
+ if(preview&&best){s=play(before,best);m=best}
+ let html=''
+ for(let k=0;k<64;k++){
+  let j=flipped?63-k:k,p=s.b[j],symbol=p?'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]:''
+  html+='<div class="cell '+((k%8+(k>>3))%2?'dark ':'')+([m?.i,m?.j].includes(j)?'lit':'')+'">'+(k%8?'':'<small>'+sq(j)[1]+'</small>')+(k<56?'':'<small class="file">'+sq(j)[0]+'</small>')+'<span class="'+(side(p)>0?'white':'')+'">'+symbol+'</span></div>'
+ }
+ $('board').innerHTML=html
+ for(let color of ['White','Black']){
+  let w=color==='White',el=$(w===flipped?'top':'bottom')
+  el.innerHTML='<span></span><b></b>'
+  el.firstChild.textContent=(w?'○ ':'● ')+(tags[color]||color)+' '+(tags[color+'Elo']||'')
+  el.lastChild.textContent=result==='1/2-1/2'?'½':result==='*'?'':result[w?0:2]
+ }
+ let [label,cls]=grade(i),prefix=i?Math.ceil(i/2)+(i%2?'. ':'… ')+names[i-1]:'Starting position'
+ set('verdict',preview?'Alternative · '+san(before,best,list):prefix+(label?' · '+label:''))
+ $('verdict').className=preview?'best':cls
+ let loss=a&&r?Math.max(0,a.cp+r.cp):0
+ set('advice',preview?'The board shows the engine’s choice. Return to see the played move.':!i?'Step through the game with the arrow keys.':!r?'Waiting for analysis…':!legal(s).length?(check(s)?'Checkmate.':'Stalemate.'):label==='Best'?'Matches the engine’s top choice.':best?'Preferred move: '+san(before,best,list)+(loss>15000?' · Mate evaluation changed.':' · Estimated loss: '+(loss/100).toFixed(2)+' pawns.'):'No suggestion available.')
+ $('idea').disabled=!best||label==='Best';set('idea',preview?'Return to game':'Show best move')
+ let cp=r?.cp*s.t
+ set('eval',preview||!r?'—':Math.abs(cp)>15000?(cp>0?'White mates':'Black mates'):(cp>0?'+':'')+(cp/100).toFixed(2))
+ let x=k=>400*k/moves.length,pts=results.map((v,k)=>x(k)+','+(45-42*Math.tanh(v.cp*positions[k].t/400)))
+ $('graph').innerHTML='<polygon fill="#dde6e8" points="0,90 '+pts.join(' ')+' '+x(Math.max(0,results.length-1))+',90"/><path stroke="#849699" stroke-dasharray="4 4" d="M0 45H400"/><path stroke="#20c98d" stroke-width="3" d="M'+x(i)+' 0V90"/>'
+ let box=$('moves'),old=box.scrollTop,count=0
+ box.innerHTML=names.map((n,k)=>{
+  let [,c,mark]=grade(k+1)
+  if(c==='bad'||c==='warn')count++
+  return (k%2?'':'<small>'+(k/2+1)+'</small>')+'<button class="'+c+(i===k+1?' on':'')+'" data-i="'+(k+1)+'">'+n+'<i>'+mark+'</i></button>'
+ }).join('')
+ box.scrollTop=old
+ if(scroll){let active=box.querySelector('.on');box.scrollTop=active?old+active.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2:0}
+ set('summary',count+' flagged');$('jump').disabled=!count
+ $('progress').max=positions.length;$('progress').value=results.length
+}
+function go(k){index=Math.max(0,Math.min(game.moves.length,k));preview=false;draw(true)}
+$('moves').onclick=e=>{let b=e.target.closest('button');if(b)go(+b.dataset.i)}
+$('graph').onclick=e=>go(Math.round((e.clientX-$('graph').getBoundingClientRect().left)/$('graph').clientWidth*game.moves.length))
+$('idea').onclick=()=>{preview=!preview;draw()}
+$('flip').onclick=()=>{flipped=!flipped;draw()}
+$('jump').onclick=()=>{let n=game.moves.length;for(let j=0;j<n;j++){let k=(index+j)%n+1;if(['bad','warn'].includes(grade(k)[1]))return go(k)}}
+$('first').onclick=()=>go(0);$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);$('last').onclick=()=>go(game.moves.length)
+document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))go(index+(e.key==='ArrowLeft'?-1:1))}
+function stop(){
+ session++;clearTimeout(timer);worker?.terminate();worker=null
+ if(url)URL.revokeObjectURL(url)
+ set('run','Review')
+}
+async function review(local=$('mode').value==='local',fallback=false){
+ stop();let id=session
+ results=[];preview=false;draw();set('run','Stop')
+ let engine=local?(fallback?'Offline · Stockfish unavailable':'Offline'):'Stockfish',depth=$('mode').value
+ set('status',local?'Starting offline search…':'Loading Stockfish…')
+ function fail(){
+  if(id!==session)return
+  if(!local)return review(true,true)
+  stop();set('status','Search stopped. Try a different browser.')
+ }
+ function advance(){
+  if(id!==session)return
+  clearTimeout(timer)
+  let k=results.length,s=game.positions[k]
+  set('status',engine+' · '+k+'/'+game.positions.length)
+  draw()
+  if(!s){stop();return}
+  timer=setTimeout(fail,30000)
+  if(!legal(s).length){results.push({cp:check(s)?-30000:0});return advance()}
+  if(local)worker.postMessage(s)
+  else{
+   worker.postMessage('position startpos moves '+game.moves.slice(0,k).map(uci).join(' '))
+   worker.postMessage('go depth '+depth)
+  }
+ }
+ try{
+  timer=setTimeout(fail,18000)
+  let code=$('core').textContent+'\nonmessage=e=>postMessage(search(e.data,2))'
+  if(!local){
+   const base='https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232'
+   let res=await fetch(base+'.js')
+   if(!res.ok)throw Error()
+   code='const originalFetch=self.fetch.bind(self);self.fetch=(u,o)=>originalFetch('+JSON.stringify(base+'.wasm')+',o);\n'+await res.text()
+   if(id!==session)return
+  }
+  url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  worker=new Worker(local?url:url+'#'+encodeURIComponent('https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232.wasm'));worker.onerror=fail
+  let cp
+  worker.onmessage=({data})=>{
+   if(id!==session)return
+   if(local){results.push(data);return advance()}
+   if(data==='uciok')worker.postMessage('isready')
+   if(data==='readyok')return advance()
+   let match=String(data).match(/score (cp|mate) (-?\d+)/)
+   if(match)cp=match[1]==='cp'?+match[2]:Math.sign(+match[2])*(30000-Math.abs(+match[2]))
+   if(String(data).startsWith('bestmove ')){
+    if(cp===undefined)return fail()
+    results.push({cp,best:data.split(' ')[1]});cp=undefined;advance()
+   }
+  }
+  if(local)advance();else worker.postMessage('uci')
+ }catch{fail()}
+}
+$('run').onclick=()=>{if($('run').textContent==='Stop'){stop();set('status','Stopped')}else review()}
+$('mode').onchange=()=>review()
+function loadGame(raw,sample=false,user=''){
+ try{
+  let parsed=parse(raw)
+  stop();results=[];game=parsed;flipped=!!user&&game.tags.Black?.toLowerCase()===user.toLowerCase()
+  set('title',sample?'Sample game':'Game review');$('modal').close();go(sample?6:1);review()
+ }catch(e){set('msg',e.message)}
+}
+$('open').onclick=()=>$('modal').showModal();$('close').onclick=()=>$('modal').close();$('about').onclick=()=>$('info').showModal()
+$('paste').onclick=()=>loadGame($('pgn').value)
+$('file').onchange=async e=>{if(e.target.files[0])$('pgn').value=await e.target.files[0].text()}
+let player='',request=0
+async function archive(first){
+ let id=++request,month=$('month')
+ set('msg','Loading…');set('games','')
+ if(first){player=$('user').value.trim().toLowerCase();month.hidden=true;month.replaceChildren()}
+ async function get(path){
+  let res=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(player)+'/games/'+path,{signal:AbortSignal.timeout(18000)})
+  if(!res.ok)throw Error(res.status===404?'Player or archive not found.':res.status===429?'Too many requests. Try again later.':'Archive unavailable. Try PGN import.')
+  return res.json()
+ }
+ try{
+  if(first){
+   if(!/^[a-z0-9_-]+$/.test(player))throw Error('Enter a Chess.com username.')
+   let {archives}=await get('archives')
+   if(id!==request)return
+   if(!archives.length)throw Error('No games found.')
+   for(let item of archives.reverse()){let date=item.slice(-7);if(/^\d{4}\/\d{2}$/.test(date))month.add(new Option(date,date))}
+   month.hidden=false
+  }
+  let {games}=await get(month.value)
+  if(id!==request)return
+  let list=games.filter(g=>g.rules==='chess'&&g.pgn&&g.end_time).reverse()
+  set('msg',list.length?'':'No standard games this month.')
+  for(let g of list){
+   let b=document.createElement('button')
+   b.textContent=g.white.username+' vs '+g.black.username+' · '+g.time_class+' · '+new Date(g.end_time*1000).toLocaleDateString()
+   let name=player;b.onclick=()=>loadGame(g.pgn,false,name);$('games').append(b)
+  }
+ }catch(e){if(id===request)set('msg',e.name==='Error'?e.message:'Could not reach Chess.com. Import a PGN instead.')}
+}
+$('lookup').onsubmit=e=>{e.preventDefault();archive(true)}
+$('month').onchange=()=>archive(false)
+loadGame('[White "White"]\n[Black "Black"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0',true)
+</script></html>
