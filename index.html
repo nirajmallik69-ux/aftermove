@@ -1,118 +1,264 @@
-<!doctype html><html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aftermove · Chess review</title>
-<link rel="stylesheet" href="review.css?v=book1">
-<link rel="stylesheet" href="home.css">
-<script src="chess.js" defer></script>
-<script src="opening-data.js" defer></script>
-<script src="openings.js" defer></script>
-<script src="state.js" defer></script>
-<script src="artwork.js" defer></script>
-<script src="grades.js?v=book1" defer></script>
-<script src="audio.js" defer></script>
-<script src="motion.js?v=book1" defer></script>
-<script src="board.js?v=book1" defer></script>
-<script src="player.js" defer></script>
-<script src="setup.js" defer></script>
-<script src="engine.js?v=book1" defer></script>
-<script src="providers.js" defer></script>
-<script src="app.js?v=book1" defer></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aftermove · Chess review</title>
+  <link rel="stylesheet" href="styles/review.css?v=fast3">
+  <link rel="stylesheet" href="styles/home.css?v=fast3">
+  <script src="src/core/chess.js" defer></script>
+  <script src="src/core/opening-data.js" defer></script>
+  <script src="src/core/openings.js" defer></script>
+  <script src="src/ui/state.js" defer></script>
+  <script src="src/ui/artwork.js" defer></script>
+  <script src="src/core/grades.js?v=fast1" defer></script>
+  <script src="src/ui/audio.js" defer></script>
+  <script src="src/ui/motion.js?v=book1" defer></script>
+  <script src="src/ui/board.js?v=fast2" defer></script>
+  <script src="src/ui/player.js" defer></script>
+  <script src="src/engine/setup.js?v=fast1" defer></script>
+  <script src="src/engine/engine.js?v=fast1" defer></script>
+  <script src="src/data/providers.js?v=fast2" defer></script>
+  <script src="src/app.js?v=fast2" defer></script>
 </head>
 <body class="landing">
-<div id="home" inert>
-  <div class="mast">
-    <div class="wordmark"><span id="logoMark"></span>Aftermove</div>
-    <div class="home-actions"><button id="returnGame" hidden>Resume review</button><button data-do="about" aria-label="About Aftermove" data-icon="help"></button></div>
-  </div>
-  <div class="home-grid">
-    <div class="intro">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 310 185">
-          <defs><pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse"><path fill="#a5d465" d="M0 0H30V30H0ZM30 30H60V60H30Z"/></pattern>
-          <linearGradient id="lime" x2="0.7" y2="1"><stop stop-color="#ebfac4"/><stop offset="1" stop-color="#9ecd5e"/></linearGradient></defs>
-          <path d="M0 177L102 119L294 132L198 181Z" fill="#252a21"/>
-          <g transform="matrix(1 .09 -1.25 .44 106 118)" opacity=".36"><rect width="193" height="126" fill="url(#tiles)"/></g>
-          <circle cx="140" cy="87" r="78" fill="#333d2b"/>
-          <path d="M45 109A98 98 0 0 1 215 23M220 39L250 39L250 110H279" stroke="#99bf66" fill="none" stroke-width="2" stroke-dasharray="5 6"/>
-          <path fill="#a5d465" d="M288 110L275 102V118Z"/>
-          <g transform="translate(46 -6) scale(1.88)">
-            <path d="M22 89L23 78Q24 74 31 73Q32 66 46 58Q56 52 54 42L42 48L33 59L22 59L14 53L26 38L33 24L43 20L47 10L58 18Q90 26 77 65L74 73Q80 75 80 89Z" stroke="#1d221a" stroke-width="2.4" stroke-linejoin="round" fill="url(#lime)"/>
-            <path fill="#739647" d="M60 22Q81 45 52 71L73 71Q88 33 60 22Z"/>
-            <path d="M36 33Q38 27 44 28Q44 33 36 33" fill="#23281d"/><path d="M30 73Q56 71 75 73" stroke="#1d221a" stroke-width="2.5"/>
-          </g>
-          <g transform="translate(205 15)"><circle r="17" fill="#85b64e"/><path fill="white" d="M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z"/></g>
-        </svg>
+  <div id="home" inert>
+    <div class="mast">
+      <div class="wordmark"><span id="logoMark"></span>Aftermove</div>
+      <div class="home-actions">
+        <button id="returnGame" hidden>Resume review</button>
+        <button data-do="about" aria-label="About Aftermove" data-icon="help"></button>
       </div>
-      <h1>Find the move<br>you <em>missed.</em></h1>
-      <p>Replay your games, spot turning points and compare your moves with Stockfish 19.</p>
-      <div id="ready" role="status"><i></i><span id="readyLabel">Preparing Stockfish…</span></div>
     </div>
-    <div class="import-card">
-      <h2>Review a game</h2>
-      <div class="providers" aria-label="Game source">
-        <button data-source="chess" aria-pressed="true"><span id="sourcePawn"></span>Chess.com</button>
-        <button data-source="lichess" aria-pressed="false"><span id="sourceKnight"></span>Lichess</button>
-        <button data-source="pgn" aria-pressed="false"><span aria-hidden="true">≡</span>PGN</button>
-      </div>
-      <form id="lookup">
-        <label for="user" id="userLabel">Chess.com username</label>
-        <input id="user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="Enter username" required>
-        <button class="primary" id="find">Find games <span>→</span></button>
-      </form>
-      <div id="pgntab" hidden>
-        <label for="pgn">Paste a completed game</label>
-        <textarea id="pgn" rows="5" placeholder="1. e4 e5 2. Nf3 Nc6 …" spellcheck="false"></textarea>
-        <label class="filePick"><input type="file" id="file" accept=".pgn,.txt"><span id="fileLabel">Choose a PGN file</span></label>
-        <button class="primary" id="paste">Review game <span>→</span></button>
-      </div>
-      <div id="msg" role="status"></div>
-      <select id="month" aria-label="Game month" hidden></select>
-      <div id="games"></div>
-      <button id="more" hidden>Load older games</button>
-      <div class="home-foot"><button hidden id="saved">Open saved game</button><button id="sample">Try a sample game <span>↗</span></button></div>
-    </div>
-  </div>
-  <div class="micro"><span>Free &amp; open source</span><span>Unlimited reviews</span><span>No sign-in</span></div>
-</div>
-<dialog id="install" aria-labelledby="installTitle" closedby="none">
-  <div id="bootKnight"></div>
-  <h2 id="installTitle">Downloading Stockfish 19</h2>
-  <p id="installText">Setting up the full engine for local analysis. Keep this tab open while the download finishes.</p>
-  <progress id="meter" max="100" value="0"></progress>
-  <div class="row"><span id="amount"></span><strong id="percent"></strong></div>
-  <div class="row" id="retryRow" hidden><button id="liteRetry">Use Lite instead</button><button id="retry" class="primary">Retry</button></div>
-</dialog>
 
-<nav>
-<button class="brand" data-icon="pawn" data-do="open" title="Aftermove home">Aftermove</button>
-<button id="open" data-icon="folder" title="Import game">Import game</button>
-<button id="demo" data-icon="board" title="Sample game">Sample game</button>
-<button data-do="stats" data-icon="chart" title="Summary">Summary</button>
-<button id="idea" data-icon="lamp" title="Best move">Best move</button>
-<button id="flip" data-icon="flip" title="Flip board">Flip board</button>
-<button id="settings" data-icon="gear" title="Settings">Settings</button>
-<button id="about" data-icon="help" title="About">About</button>
-<button id="jump" data-icon="diamond" title="Next error">Next error</button>
-<div class="grow"></div>
-<button class="minor" data-do="open" data-icon="search" title="Search games">Search</button>
-<button id="account" data-do="open" title="Home" data-icon="board"><span id="title"></span></button>
-<button class="minor" data-do="settings" data-icon="chip" title="Analysis settings"><span id="engine"></span></button>
-</nav>
-<main>
-<section><div class="player" id="top"></div><div id="bar"><div id="whitebar"></div><span id="barval"></span></div><div id="board" aria-label="Chessboard"></div><button id="reviewState" data-do="settings" hidden></button><div class="player" id="bottom"></div></section>
-<aside>
-<header><button data-do="open" data-icon="back" title="Change game"></button><button id="favorite" data-icon="heart" title="Save game"></button><h1>Game Review</h1><button id="sound" title="Move sounds"></button><button data-do="settings" data-icon="zoom" title="Analysis settings"></button></header>
-<div class="coach"><div id="coach"></div><div class="speech"><div class="row" style="margin:0"><div id="verdict"></div><span id="eval"></span></div><p id="advice"></p></div></div>
-<button class="primary" id="advance" data-icon="forward">Next</button>
-<div id="moves"></div><svg id="graph" viewBox="0 0 560 100" preserveAspectRatio="none" aria-label="Evaluation graph"></svg>
-<div class="controls"><button id="first" title="First position" data-icon="first"></button><button id="prev" title="Previous move" data-icon="prev"></button><button id="play" title="Play"></button><button id="next" title="Next move" data-icon="next"></button><button id="last" title="Last move" data-icon="last"></button></div>
-<footer><button id="stats" data-icon="star">Summary</button><button id="share" data-icon="share">Share</button></footer></aside>
-</main><div id="notice" role="status"></div>
-<dialog id="prefs"><div class="row"><h2>Review settings</h2><button data-close>✕</button></div>
-<div class="row"><label for="mode">Analysis engine</label><select id="mode"><option value="18">Full 19 · Depth 18</option><option value="22">Full 19 · Depth 22</option><option value="24">Full 19 · Depth 24</option><option value="14">Full 19 · Depth 14</option><option value="lite">Lite 19 · Depth 14</option><option value="local">Offline · basic</option></select></div>
-<small>Full Stockfish 19 downloads about 95 MB on first use. Deeper searches take longer and use more battery.</small><div class="row"><span id="status"></span><button id="run">Review</button></div><progress id="progress"></progress><hr>
-<div class="row"><button data-do="flip">Flip board</button><button id="toggleAudio"></button></div>
-<details><summary>Custom move sounds</summary><p>Add your own short audio clips. They stay in this browser.</p><div id="clips"></div><small id="clipMsg" role="status"></small></details><p>Move with the arrow keys. The green button steps through the game. Select a flagged move in Summary to revisit it.</p>
-<button data-do="about">About Aftermove</button></dialog>
-<dialog id="report"><div class="row"><h2>Game summary</h2><button data-close>✕</button></div><p id="summary"></p><div id="legend"></div><div id="scores"></div><hr><div class="row"><button data-do="jump">Next error</button><button data-do="idea">Best move</button></div></dialog>
-<dialog id="export"><div class="row"><h2>Share game</h2><button data-close>✕</button></div><p>Copy the game to share it or save a PGN file.</p><textarea id="output" rows="7" readonly></textarea><div class="row"><button id="copy">Copy PGN</button><button class="primary" id="download">Download PGN</button></div></dialog>
-<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Book moves match positions from the <a href="https://github.com/lichess-org/chess-openings">Lichess opening database</a> (CC0). A known line can still contain a tactical mistake. Aftermove estimates move quality independently. Brilliant flags a top move offering material to a cheaper piece. Great flags a top move after a reversal. Miss flags a lost forced mate. Other labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Full Stockfish 19 loads from this site and runs in your browser. Username searches go to the selected provider. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The source is on <a href="https://github.com/nirajmallik69-ux/aftermove">GitHub</a>. Stockfish 19 is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
-</body></html>
+    <div class="home-grid">
+      <div class="intro">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 310 185">
+            <defs>
+              <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path fill="#a5d465" d="M0 0H30V30H0ZM30 30H60V60H30Z"/>
+              </pattern>
+              <linearGradient id="lime" x2="0.7" y2="1">
+                <stop stop-color="#ebfac4"/>
+                <stop offset="1" stop-color="#9ecd5e"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 177L102 119L294 132L198 181Z" fill="#252a21"/>
+            <g transform="matrix(1 .09 -1.25 .44 106 118)" opacity=".36">
+              <rect width="193" height="126" fill="url(#tiles)"/>
+            </g>
+            <circle cx="140" cy="87" r="78" fill="#333d2b"/>
+            <path d="M45 109A98 98 0 0 1 215 23M220 39L250 39L250 110H279" stroke="#99bf66" fill="none" stroke-width="2" stroke-dasharray="5 6"/>
+            <path fill="#a5d465" d="M288 110L275 102V118Z"/>
+            <g transform="translate(46 -6) scale(1.88)">
+              <path d="M22 89L23 78Q24 74 31 73Q32 66 46 58Q56 52 54 42L42 48L33 59L22 59L14 53L26 38L33 24L43 20L47 10L58 18Q90 26 77 65L74 73Q80 75 80 89Z" stroke="#1d221a" stroke-width="2.4" stroke-linejoin="round" fill="url(#lime)"/>
+              <path fill="#739647" d="M60 22Q81 45 52 71L73 71Q88 33 60 22Z"/>
+              <path d="M36 33Q38 27 44 28Q44 33 36 33" fill="#23281d"/>
+              <path d="M30 73Q56 71 75 73" stroke="#1d221a" stroke-width="2.5"/>
+            </g>
+            <g transform="translate(205 15)">
+              <circle r="17" fill="#85b64e"/>
+              <path fill="white" d="M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z"/>
+            </g>
+          </svg>
+        </div>
+        <h1>Find the move<br>you <em>missed.</em></h1>
+        <p>Replay your games, spot turning points and compare your moves with Stockfish 19.</p>
+        <div id="ready" role="status"><i></i><span id="readyLabel">Preparing Stockfish…</span></div>
+      </div>
+
+      <div class="import-card">
+        <h2>Review a game</h2>
+        <div class="providers" aria-label="Game source">
+          <button data-source="chess" aria-pressed="true"><span id="sourcePawn"></span>Chess.com</button>
+          <button data-source="lichess" aria-pressed="false"><span id="sourceKnight"></span>Lichess</button>
+          <button data-source="pgn" aria-pressed="false"><span aria-hidden="true">≡</span>PGN</button>
+        </div>
+
+        <form id="lookup">
+          <label for="user" id="userLabel">Chess.com username</label>
+          <input id="user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="Enter username" required>
+          <button class="primary" id="find">Find games <span>→</span></button>
+        </form>
+
+        <div id="pgntab" hidden>
+          <label for="pgn">Paste a completed game</label>
+          <textarea id="pgn" rows="5" placeholder="1. e4 e5 2. Nf3 Nc6 …" spellcheck="false"></textarea>
+          <label class="filePick">
+            <input type="file" id="file" accept=".pgn,.txt">
+            <span id="fileLabel">Choose a PGN file</span>
+          </label>
+          <button class="primary" id="paste">Review game <span>→</span></button>
+        </div>
+
+        <div id="msg" role="status"></div>
+        <select id="month" aria-label="Game month" hidden></select>
+        <div id="games"></div>
+        <button id="more" hidden>Load older games</button>
+
+        <div class="home-foot">
+          <button hidden id="saved">Open saved game</button>
+          <button id="sample">Try a sample game <span>↗</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro">
+      <span>Free &amp; open source</span>
+      <span>Unlimited reviews</span>
+      <span>No sign-in</span>
+    </div>
+  </div>
+
+  <dialog id="install" aria-labelledby="installTitle" closedby="none">
+    <div id="bootKnight"></div>
+    <h2 id="installTitle">Downloading Stockfish 19</h2>
+    <p id="installText">Setting up the full engine for local analysis. Keep this tab open while the download finishes.</p>
+    <progress id="meter" max="100" value="0"></progress>
+    <div class="row">
+      <span id="amount"></span>
+      <strong id="percent"></strong>
+    </div>
+    <div class="row" id="retryRow" hidden>
+      <button id="retry" class="primary">Retry</button>
+    </div>
+  </dialog>
+
+  <nav>
+    <button class="brand" data-icon="pawn" data-do="open" title="Aftermove home">Aftermove</button>
+    <button id="open" data-icon="folder" title="Import game">Import game</button>
+    <button id="jump" data-icon="diamond" title="Next error">Next error</button>
+    <button id="idea" data-icon="lamp" title="Best move">Best move</button>
+    <button id="flip" data-icon="flip" title="Flip board">Flip board</button>
+    <div class="grow"></div>
+    <button id="settings" data-icon="gear" title="Settings">Settings</button>
+  </nav>
+
+  <main>
+    <section>
+      <div class="player" id="top"></div>
+      <div id="bar">
+        <div id="whitebar"></div>
+        <span id="barval"></span>
+      </div>
+      <div id="board" aria-label="Chessboard"></div>
+      <button id="reviewState" data-do="settings" hidden></button>
+      <div class="player" id="bottom"></div>
+    </section>
+
+    <aside>
+      <header>
+        <button data-do="open" data-icon="back" title="Change game"></button>
+        <button id="favorite" data-icon="heart" title="Save game"></button>
+        <h1>Game Review</h1>
+        <button id="sound" title="Move sounds"></button>
+        <button data-do="settings" data-icon="zoom" title="Analysis settings"></button>
+      </header>
+
+      <div class="coach">
+        <div id="coach"></div>
+        <div class="speech">
+          <div class="row" style="margin:0">
+            <div id="verdict"></div>
+            <span id="eval"></span>
+          </div>
+          <p id="advice"></p>
+        </div>
+      </div>
+
+      <button class="primary" id="advance" data-icon="forward">Next</button>
+      <div id="moves"></div>
+      <svg id="graph" viewBox="0 0 560 100" preserveAspectRatio="none" aria-label="Evaluation graph"></svg>
+
+      <div class="controls">
+        <button id="first" title="First position" data-icon="first"></button>
+        <button id="prev" title="Previous move" data-icon="prev"></button>
+        <button id="play" title="Play"></button>
+        <button id="next" title="Next move" data-icon="next"></button>
+        <button id="last" title="Last move" data-icon="last"></button>
+      </div>
+
+      <footer>
+        <button id="stats" data-icon="star">Summary</button>
+        <button id="share" data-icon="share">Share</button>
+      </footer>
+    </aside>
+  </main>
+
+  <div id="notice" role="status"></div>
+
+  <dialog id="prefs">
+    <div class="row">
+      <h2>Review settings</h2>
+      <button data-close>✕</button>
+    </div>
+    <div class="row">
+      <label for="mode">Analysis engine</label>
+      <select id="mode">
+        <option value="18">Full 19 · Depth 18</option>
+        <option value="22">Full 19 · Depth 22</option>
+        <option value="24">Full 19 · Depth 24</option>
+        <option value="14">Full 19 · Depth 14</option>
+        <option value="local">Offline · basic</option>
+      </select>
+    </div>
+    <small>Full Stockfish 19 downloads about 95 MB on first use. Deeper searches take longer and use more battery.</small>
+    <div class="row">
+      <span id="status"></span>
+      <button id="run">Review</button>
+    </div>
+    <progress id="progress"></progress>
+    <hr>
+    <div class="row">
+      <button data-do="flip">Flip board</button>
+      <button id="toggleAudio"></button>
+    </div>
+    <details>
+      <summary>Custom move sounds</summary>
+      <p>Add your own short audio clips. They stay in this browser.</p>
+      <div id="clips"></div>
+      <small id="clipMsg" role="status"></small>
+    </details>
+    <p>Move with the arrow keys. The green button steps through the game. Select a flagged move in Summary to revisit it.</p>
+    <button id="about">About Aftermove</button>
+  </dialog>
+
+  <dialog id="report">
+    <div class="row">
+      <h2>Game summary</h2>
+      <button data-close>✕</button>
+    </div>
+    <p id="summary"></p>
+    <div id="legend"></div>
+    <div id="scores"></div>
+    <hr>
+    <div class="row">
+      <button data-do="jump">Next error</button>
+      <button data-do="idea">Best move</button>
+    </div>
+  </dialog>
+
+  <dialog id="export">
+    <div class="row">
+      <h2>Share game</h2>
+      <button data-close>✕</button>
+    </div>
+    <p>Copy the game to share it or save a PGN file.</p>
+    <textarea id="output" rows="7" readonly></textarea>
+    <div class="row">
+      <button id="copy">Copy PGN</button>
+      <button class="primary" id="download">Download PGN</button>
+    </div>
+  </dialog>
+
+  <dialog id="info">
+    <h2>Aftermove</h2>
+    <p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p>
+    <p>Book moves match positions from the <a href="https://github.com/lichess-org/chess-openings">Lichess opening database</a> (CC0). A known line can still contain a tactical mistake. Aftermove estimates move quality independently using expected-points loss. Brilliant flags a top move offering material to a cheaper piece. Great flags a top move after a reversal. Miss flags a lost forced mate. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p>
+    <p>Full Stockfish 19 loads from this site and runs in your browser. Username searches go to the selected provider. Game analysis runs on this device.</p>
+    <p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The source is on <a href="https://github.com/nirajmallik69-ux/aftermove">GitHub</a>. Stockfish 19 is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</body>
+</html>
