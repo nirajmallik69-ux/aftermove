@@ -122,6 +122,8 @@
   #last { grid-column: 5 }
   footer {
     grid-row: 5;
+    display: grid;
+    grid-template-columns: .82fr 1.12fr 1.12fr 1.1fr .84fr;
     background: none;
     gap: 0;
     padding: 0;
@@ -131,7 +133,7 @@
   }
   footer button, footer .phone-action {
     display: inline-flex;
-    flex: 1;
+    min-width: 0;
     height: 56px;
     flex-direction: column;
     gap: 5px;
@@ -272,8 +274,7 @@
   #advice { font-size: 13px }
   #advance { font-size: 14px }
   #advance svg { display: none }
-  footer { font-size: 11px; margin: 4px 0 }
-  footer button { min-width: 0; flex-basis: 20% }
+  footer { font-size: clamp(10px, 1.75vw, 12px); margin: 4px 0 }
   #graph { height: 53px !important }
   #moves { max-height: 56svh }
   #home { width: 95%; max-width: 900px; margin: auto }
