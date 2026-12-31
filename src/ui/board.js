@@ -28,11 +28,12 @@ function drawPlayers(state) {
     const color = white ? 'White' : 'Black'
     const el = $(top ? 'top' : 'bottom')
     const name = game.tags[color] || color
+    const title = game.titles?.[color] || game.tags[`${color}Title`] || ''
     const rawElo = game.tags[`${color}Elo`] || game.ratings?.[color] || ''
     const elo = /^\d+$/.test(String(rawElo).trim()) ? String(rawElo).trim() : ''
     const avatarUrl = game.avatars?.[color] || ''
     const statText = stats ? `${stats[color].accuracy}% · ~${stats[color].rating}` : ''
-    const renderKey = `${name}|${elo}|${avatarUrl}|${top}|${statText}`
+    const renderKey = `${title}|${name}|${elo}|${avatarUrl}|${top}|${statText}`
 
     if (el.dataset.renderKey !== renderKey) {
       el.dataset.renderKey = renderKey
@@ -58,7 +59,13 @@ function drawPlayers(state) {
       }
 
       const nameEl = el.querySelector('.name')
-      nameEl.textContent = name
+      if (title) {
+        const tag = document.createElement('span')
+        tag.className = 'title-tag'
+        tag.textContent = title
+        nameEl.append(tag, ' ')
+      }
+      nameEl.append(document.createTextNode(name))
       if (elo) {
         const small = document.createElement('small')
         small.textContent = ` (${elo})`

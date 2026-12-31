@@ -14,7 +14,9 @@ function loadGame(raw, sample = false, user = '', meta = {}) {
     parsed.terminal = !legal(parsed.positions.at(-1)).length
     parsed.ratings = meta.ratings || {}
     parsed.fromChessCom = !!meta.fromChessCom
-    parsed.avatars = {}
+    parsed.fromLichess = !!meta.fromLichess
+    parsed.avatars = meta.avatars || {}
+    parsed.titles = meta.titles || {}
 
     stop()
     results = []

@@ -51,6 +51,9 @@ function addGame(raw, username, description, meta = {}) {
 }
 
 const avatarCache = new Map()
+const lichessCache = new Map()
+
+const lichessFlairUrl = flair => (flair ? `https://lichess1.org/assets/flair/img/${flair}.webp` : '')
 
 async function fetchChessComAvatar(username) {
   const key = username?.trim().toLowerCase()
@@ -66,18 +69,59 @@ async function fetchChessComAvatar(username) {
   return promise
 }
 
+async function fetchLichessProfile(username) {
+  const key = username?.trim().toLowerCase()
+  if (!key || !/^[a-z0-9_-]{1,50}$/.test(key)) return { avatar: '', title: '' }
+  if (lichessCache.has(key)) return lichessCache.get(key)
+
+  const promise = fetch(`https://lichess.org/api/user/${encodeURIComponent(key)}`, {
+    headers: { Accept: 'application/json' }
+  })
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => ({
+      avatar: lichessFlairUrl(data?.flair),
+      title: typeof data?.title === 'string' ? data.title : ''
+    }))
+    .catch(() => ({ avatar: '', title: '' }))
+
+  lichessCache.set(key, promise)
+  return promise
+}
+
 async function hydrateAvatars(targetGame) {
   const site = targetGame.tags?.Site || ''
-  if (!targetGame.fromChessCom && !/chess\.com/i.test(site)) return
 
-  const [whiteAvatar, blackAvatar] = await Promise.all([
-    fetchChessComAvatar(targetGame.tags?.White),
-    fetchChessComAvatar(targetGame.tags?.Black)
-  ])
+  if (targetGame.fromChessCom || /chess\.com/i.test(site)) {
+    const [whiteAvatar, blackAvatar] = await Promise.all([
+      fetchChessComAvatar(targetGame.tags?.White),
+      fetchChessComAvatar(targetGame.tags?.Black)
+    ])
+    if (game !== targetGame) return
+    targetGame.avatars = { White: whiteAvatar, Black: blackAvatar }
+    drawPlayers(targetGame.positions[index])
+    return
+  }
 
-  if (game !== targetGame) return
-  targetGame.avatars = { White: whiteAvatar, Black: blackAvatar }
-  drawPlayers(targetGame.positions[index])
+  if (targetGame.fromLichess || /lichess\.org/i.test(site)) {
+    const needWhite = !targetGame.avatars?.White
+    const needBlack = !targetGame.avatars?.Black
+    if (!needWhite && !needBlack) return
+
+    const [w, b] = await Promise.all([
+      needWhite ? fetchLichessProfile(targetGame.tags?.White) : null,
+      needBlack ? fetchLichessProfile(targetGame.tags?.Black) : null
+    ])
+    if (game !== targetGame) return
+    targetGame.avatars = {
+      White: targetGame.avatars?.White || w?.avatar || '',
+      Black: targetGame.avatars?.Black || b?.avatar || ''
+    }
+    targetGame.titles = {
+      White: targetGame.titles?.White || w?.title || '',
+      Black: targetGame.titles?.Black || b?.title || ''
+    }
+    drawPlayers(targetGame.positions[index])
+  }
 }
 
 async function fetchGameData(path, signal, accept = 'application/json') {
@@ -119,15 +163,29 @@ async function browse(first = true) {
         /^\/(?:game\/export\/)?([a-zA-Z0-9]{8})(?:[a-zA-Z0-9]{4})?(?:\/(?:white|black))?\/?$/
       )
       if (!match) throw Error('Enter a Lichess game link or username.')
-      const raw = await fetchGameData(
-        `https://lichess.org/game/export/${match[1]}?evals=false&clocks=false`,
+      const g = await fetchGameData(
+        `https://lichess.org/game/export/${match[1]}?evals=false&clocks=false&pgnInJson=true`,
         signal,
-        'application/x-chess-pgn'
+        'application/json'
       )
       if (id !== request) return
-      if (!/^\[Result "(?:1-0|0-1|1\/2-1\/2)"\]/m.test(raw)) throw Error('Choose a finished Lichess game.')
+      if (g.variant !== 'standard') throw Error('Choose a standard Lichess game.')
+      if (!g.pgn || ['started', 'created', 'aborted'].includes(g.status)) {
+        throw Error('Choose a finished Lichess game.')
+      }
       set('msg', '')
-      loadGame(raw)
+      loadGame(g.pgn, false, '', {
+        fromLichess: true,
+        ratings: { White: g.players?.white?.rating, Black: g.players?.black?.rating },
+        avatars: {
+          White: lichessFlairUrl(g.players?.white?.user?.flair),
+          Black: lichessFlairUrl(g.players?.black?.user?.flair)
+        },
+        titles: {
+          White: g.players?.white?.user?.title || '',
+          Black: g.players?.black?.user?.title || ''
+        }
+      })
       return
     }
 
@@ -164,7 +222,16 @@ async function browse(first = true) {
       for (const g of list) {
         if (g.variant === 'standard' && g.pgn && !['started', 'created', 'aborted'].includes(g.status)) {
           addGame(g.pgn, player, g.speed, {
-            ratings: { White: g.players?.white?.rating, Black: g.players?.black?.rating }
+            fromLichess: true,
+            ratings: { White: g.players?.white?.rating, Black: g.players?.black?.rating },
+            avatars: {
+              White: lichessFlairUrl(g.players?.white?.user?.flair),
+              Black: lichessFlairUrl(g.players?.black?.user?.flair)
+            },
+            titles: {
+              White: g.players?.white?.user?.title || '',
+              Black: g.players?.black?.user?.title || ''
+            }
           })
         }
       }
