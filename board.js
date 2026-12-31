@@ -23,7 +23,7 @@ function drawBoard(s,m,threat){
  let html=''
  for(let k=0;k<64;k++){
   let j=flipped?63-k:k,p=s.b[j]
-  html+='<div class="cell '+((k%8+(k>>3))%2?'dark ':'')+([m?.i,m?.j].includes(j)?'lit ':'')+(threat?.j===j?'target':'')+'" data-square="'+sq(j)+'">'+(k%8?'':'<small>'+sq(j)[1]+'</small>')+(k<56?'':'<small class="file">'+sq(j)[0]+'</small>')+piece(p)+(m?.j===j?badge(index,preview):'')+'</div>'
+  html+='<div class="cell '+((k%8+(k>>3))%2?'dark ':'')+(m?.i===j?'from ':m?.j===j?'lit ':'')+(threat?.j===j?'target':'')+'" data-square="'+sq(j)+'">'+(k%8?'':'<small>'+sq(j)[1]+'</small>')+(k<56?'':'<small class="file">'+sq(j)[0]+'</small>')+piece(p)+(m?.j===j?badge(index,preview):'')+'</div>'
  }
  if(threat){
   let xy=j=>{let z=flipped?63-j:j;return [z%8*100+50,(z>>3)*100+50]}
@@ -32,7 +32,16 @@ function drawBoard(s,m,threat){
   if(vertical)y+=Math.sign(v-y)*36;else x+=Math.sign(u-x)*36
   html+='<svg id="arrow" viewBox="0 0 800 800"><g opacity=".74" stroke="#f66342" fill="#f66342"><path d="M'+x+' '+y+'L'+ax+' '+ay+'L'+(u*.63+ax*.37)+' '+(v*.63+ay*.37)+'" fill="none" stroke-width="22" stroke-linejoin="round"/><path d="M0 0L-36 -26V26Z" transform="translate('+u+' '+v+') rotate('+angle+')"/></g></svg>'
  }
- if(!$('board').querySelector('.moving')||lastBoard!==s||lastOrientation!==flipped)$('board').innerHTML=html
+ const moving=$('board').querySelector('.moving')
+ if(!moving||lastBoard!==s||lastOrientation!==flipped)$('board').innerHTML=html
+ else {
+  // Engine output arriving during a slide must not interrupt the move or lose its badge.
+  const board=$('board')
+  const animation=moving.getAnimations()[0]
+  if(animation)animation.finished.then(()=>{
+   if(moving.isConnected&&lastBoard===s&&lastOrientation===flipped)board.innerHTML=html
+  }).catch(()=>{})
+ }
  lastBoard=s;lastOrientation=flipped
  drawPlayers(s)
 }
@@ -48,6 +57,7 @@ function fork(s){
 }
 function scoreText(cp){
  if(!Number.isFinite(cp))return '…'
+ if(Math.abs(cp)>=30000)return 'Mate'
  if(Math.abs(cp)>15000)return (cp<0?'−':'')+'M'+Math.max(0,30000-Math.abs(cp))
  return (cp>0?'+':'')+(cp/100).toFixed(2)
 }
@@ -80,7 +90,7 @@ function drawMoves(scroll){
  }
  $('scores').innerHTML=errors||'<p>No errors flagged so far.</p>'
  $('jump').disabled=!errors
- set('summary',game.names.filter((_,k)=>flagged(k+1)).length+' flagged moves · '+game.names.filter((_,k)=>['Best','Brilliant','Great'].includes(grade(k+1)[0])).length+' best moves · '+Math.max(0,results.length-1)+' of '+game.names.length+' reviewed')
+ set('summary',game.names.filter((_,k)=>grade(k+1)[0]==='Book').length+' book moves · '+game.names.filter((_,k)=>flagged(k+1)).length+' flagged moves · '+game.names.filter((_,k)=>['Best','Brilliant','Great'].includes(grade(k+1)[0])).length+' best moves · '+Math.max(0,results.length-1)+' of '+game.names.length+' reviewed')
 }
 function draw(scroll=false){
  let {positions,moves,names}=game,i=index,s=positions[i],m=moves[i-1],a=results[i-1],r=results[i]
@@ -95,6 +105,7 @@ function draw(scroll=false){
  if(!i)message='Select Next to review the first move.'
  else if(!legal(s).length)message=check(s)?'Checkmate. The king has no escape.':'Stalemate. There are no legal moves.'
  else if(preview)message='This is the engine’s preferred move.'
+ else if(label==='Book')message=game.book[i]
  else if(!r)message=$('run').textContent==='Stop'?'Review in progress…':'Start a review in settings to evaluate this move.'
  else if(flagged(i)&&best)message=(loss>15000?'The mate evaluation changed.':'This loses about '+(loss/100).toFixed(2)+' pawns.')+' Try '+san(before,best,list)+'.'
  else if(threat)message='They are threatening a knight fork on '+sq(threat.j)+'.'
@@ -103,9 +114,10 @@ function draw(scroll=false){
  else if(n.includes('x'))message='This captures the '+({q:'queen',b:'bishop',n:'knight',p:'pawn',r:'rook'})[before.b[m.j].toLowerCase()||'p']+' on '+sq(m.j)+'.'
  else if(r?.best){let replies=legal(s),reply=replies.find(x=>uci(x)===r.best);message=reply?'The strongest reply here is '+san(s,reply,replies)+'.':'Step forward to see the continuation.'}
  else message='Step forward to see the continuation.'
- $('verdict').innerHTML=i?badge(i,preview)+'<span>'+n+(preview?' is best':label?' is '+(['Blunder','Mistake','Miss'].includes(label)?'a ':label==='Inaccuracy'?'an ':'')+label.toLowerCase():'')+'</span>':'Start position'
+ $('verdict').innerHTML=i?badge(i,preview)+'<span>'+n+(preview?' is best':label==='Book'?' is a book move':label?' is '+(['Blunder','Mistake','Miss'].includes(label)?'a ':label==='Inaccuracy'?'an ':'')+label.toLowerCase():'')+'</span>':'Start position'
  set('advice',message)
- if(alternative&&r){let b=document.createElement('button');b.textContent=preview?'Return':'Show best';b.onclick=()=>$('idea').click();$('advice').append(' ',b)}
+ $('advice').title=message
+ if(alternative&&r&&(label!=='Book'||preview)){let b=document.createElement('button');b.textContent=preview?'Return':'Show best';b.onclick=()=>$('idea').click();$('advice').append(' ',b)}
  $('idea').disabled=!alternative
  $('advance').innerHTML=icon(preview?'back':'forward')+(preview?'Return to game':i===moves.length?'Review again':'Next')
  drawGraph();drawMoves(scroll)

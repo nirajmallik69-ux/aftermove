@@ -1,18 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aftermove · Chess review</title>
-<link rel="stylesheet" href="review.css">
+<link rel="stylesheet" href="review.css?v=book1">
 <link rel="stylesheet" href="home.css">
 <script src="chess.js" defer></script>
+<script src="opening-data.js" defer></script>
+<script src="openings.js" defer></script>
 <script src="state.js" defer></script>
 <script src="artwork.js" defer></script>
-<script src="grades.js" defer></script>
+<script src="grades.js?v=book1" defer></script>
 <script src="audio.js" defer></script>
-<script src="motion.js" defer></script>
-<script src="board.js" defer></script>
+<script src="motion.js?v=book1" defer></script>
+<script src="board.js?v=book1" defer></script>
 <script src="player.js" defer></script>
 <script src="setup.js" defer></script>
-<script src="engine.js" defer></script>
+<script src="engine.js?v=book1" defer></script>
 <script src="providers.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=book1" defer></script>
 </head>
 <body class="landing">
 <div id="home" inert>
@@ -112,5 +114,5 @@
 <button data-do="about">About Aftermove</button></dialog>
 <dialog id="report"><div class="row"><h2>Game summary</h2><button data-close>✕</button></div><p id="summary"></p><div id="legend"></div><div id="scores"></div><hr><div class="row"><button data-do="jump">Next error</button><button data-do="idea">Best move</button></div></dialog>
 <dialog id="export"><div class="row"><h2>Share game</h2><button data-close>✕</button></div><p>Copy the game to share it or save a PGN file.</p><textarea id="output" rows="7" readonly></textarea><div class="row"><button id="copy">Copy PGN</button><button class="primary" id="download">Download PGN</button></div></dialog>
-<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Aftermove estimates move quality independently. Brilliant flags a top move offering material to a cheaper piece. Great flags a top move after a reversal. Miss flags a lost forced mate. Other labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Full Stockfish 19 loads from this site and runs in your browser. Username searches go to the selected provider. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The source is on <a href="https://github.com/nirajmallik69-ux/aftermove">GitHub</a>. Stockfish 19 is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="info"><h2>Aftermove</h2><p>Use the arrow keys to replay moves. Positive scores favor White. Select a graph point to visit that position.</p><p>Book moves match positions from the <a href="https://github.com/lichess-org/chess-openings">Lichess opening database</a> (CC0). A known line can still contain a tactical mistake. Aftermove estimates move quality independently. Brilliant flags a top move offering material to a cheaper piece. Great flags a top move after a reversal. Miss flags a lost forced mate. Other labels estimate evaluation loss in pawns. Inaccuracy ≥ 0.5, mistake ≥ 1, blunder ≥ 2. The engine’s first choice is always marked best. Offline analysis uses a shallow search and can miss tactics. Draw claims are not evaluated.</p><p>Full Stockfish 19 loads from this site and runs in your browser. Username searches go to the selected provider. Game analysis runs on this device.</p><p>Copyright 2026 Aftermove contributors. Distributed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, without warranty. The sample is a reconstructed variation for demonstration. Aftermove is independent of Chess.com. The source is on <a href="https://github.com/nirajmallik69-ux/aftermove">GitHub</a>. Stockfish 19 is licensed under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">Engine source and build instructions</a>.</p><form method="dialog"><button>Close</button></form></dialog>
 </body></html>

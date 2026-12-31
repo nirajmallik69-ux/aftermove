@@ -7,7 +7,7 @@ async function review(){
  const mode=$('mode').value,local=mode==='local',lite=mode==='lite',full=!local&&!lite
  const depth=lite?14:Number(mode)
  const engine=local?'Offline':lite?'Stockfish 19 Lite':'Stockfish 19 Full'
- const loading=full?'Loading full Stockfish 19 (95 MB)…':lite?'Loading Stockfish 19 Lite…':'Starting offline search…'
+ const loading=full?(builds.full.url?'Starting Stockfish 19…':'Loading full Stockfish 19 (95 MB)…'):lite?'Loading Stockfish 19 Lite…':'Starting offline search…'
  const status=msg=>{set('status',msg);set('reviewState',msg)}
 
  stop();let id=session

@@ -16,6 +16,12 @@ Full Stockfish 19 (Stockfish.js 19.0.2, single-threaded) runs in a browser worke
 
 Positive scores favor White. An estimated loss of 0.5, 1 or 2 pawns flags an inaccuracy, mistake or blunder respectively. These labels are independent estimates. A missed forced mate earns a Miss. A top move that offers material can earn Brilliant and a top move following a reversal can earn Great. These heuristics can misclassify moves. Custom sounds can be loaded under Settings > Custom move sounds and stay in local browser storage. Only standard starting positions are supported. Draw claims are not evaluated.
 
+## Opening recognition
+
+Aftermove matches positions against 3,865 lines from [Lichess chess-openings](https://github.com/lichess-org/chess-openings/tree/468fab651fdf9d85683f1536b60a90c069b45c32) (CC0). It uses the pieces, side to move, castling rights and legal en passant captures. A transposition can rejoin a known opening. A missed or allowed forced mate overrides the Book label. These labels are independent of any commercial review service.
+
+Run `node build-book.cjs path-to-chess-openings` to rebuild opening-data.js from the five TSVs at that revision. Run `node review.test.cjs` to check the book, grading, and square highlights.
+
 ## Development
 
 The HTML entry point loads home.css and review.css. chess.js handles rules and parsing. providers.js handles imports, setup.js and engine.js manage engine startup and analysis, and offline.js runs the optional fallback. board.js, artwork.js, motion.js, player.js, grades.js and audio.js handle playback and feedback. app.js and state.js coordinate the views. The audio directory holds the supplied effects. Test changes with the sample game and a PGN including castling, promotions or en passant. Use only for completed games. Independent of Chess.com.

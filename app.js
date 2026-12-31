@@ -1,6 +1,8 @@
 function loadGame(raw,sample=false,user=''){
  try{
   let parsed=parse(raw)
+  parsed.book=classifyOpening(parsed)
+  parsed.terminal=!legal(parsed.positions.at(-1)).length
   stop();results=[];game=parsed;rawGame=raw;favorite();flipped=sample||!!user&&game.tags.Black?.toLowerCase()===user.toLowerCase()
   set('title',sample?'Sample game':user||'PGN game');showReview();go(sample?9:0,true);review()
  }catch(e){set('msg',e.message)}

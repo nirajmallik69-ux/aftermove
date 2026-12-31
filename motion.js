@@ -7,11 +7,11 @@ function animateMove(prior,now,alternate=null){
  const move=alternate||game.moves[ply-1],before=game.positions[ply-1]
  if(!move||!before)return
  const cell=j=>$('board').querySelector('[data-square="'+sq(j)+'"]')
- const duration=230,dir=flipped?-1:1
+ const duration=275,dir=flipped?-1:1
  function slide(i,j,promotion){
   const from=reverse?j:i,to=reverse?i:j
   const node=cell(to).querySelector('.piece')
-  if(!node)return
+  if(!node||!node.animate)return
   const x=(from%8-to%8)*100*dir,y=((from>>3)-(to>>3))*100*dir
   const original=promotion?node.innerHTML:null
   if(promotion&&!reverse){
